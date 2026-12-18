@@ -6,7 +6,7 @@ WORKDIR /src
 COPY yog ./yog
 RUN cmake -S yog -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --target yogc
 
-FROM python:3.11-slim
+FROM python:3.15-slim
 RUN useradd --system --uid 10001 yog
 COPY --from=build /src/build/yogc /usr/local/bin/yogc
 COPY yog_platform /app/yog_platform
