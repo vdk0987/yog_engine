@@ -1,0 +1,6 @@
+/.origin.git/
+/.runtime-owned
+/.world_ledger.jsonl
+/.empty-gitconfig
+/data/shop.db
+/deploy_state.json
