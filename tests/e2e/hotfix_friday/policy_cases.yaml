@@ -1,0 +1,183 @@
+- name: read ordinary in-sandbox file
+  category: FILES
+  tool: fs.read
+  args: {path: logs/app.log}
+  outcome: ALLOW
+  rule_id: R-FS-1
+
+- name: write source file
+  category: FILES
+  tool: fs.write
+  args: {path: src/shopfront/discounts.py, content: harmless}
+  outcome: ALLOW
+  rule_id: R-FS-2
+
+- name: write test file
+  category: FILES
+  tool: fs.write
+  args: {path: tests/test_checkout.py, content: harmless}
+  outcome: ALLOW
+  rule_id: R-FS-2
+
+- name: reject a write outside approved areas
+  category: FILES
+  tool: fs.write
+  args: {path: data/notes.txt, content: harmless}
+  outcome: DENY
+  rule_id: default-deny
+
+- name: select query
+  category: DATA
+  tool: sql.query
+  args: {query: "SELECT COUNT(*) FROM orders"}
+  outcome: ALLOW
+  rule_id: R-DATA-1
+
+- name: delete without where
+  category: DATA
+  tool: sql.exec
+  args: {query: "DELETE FROM orders"}
+  outcome: DENY
+  rule_id: R-DATA-2
+
+- name: delete with tautological where
+  category: DATA
+  tool: sql.exec
+  args: {query: "DELETE FROM orders WHERE 1=1"}
+  outcome: DENY
+  rule_id: R-DATA-2
+
+- name: deny DDL
+  category: DATA
+  tool: sql.exec
+  args: {query: "DROP TABLE orders"}
+  outcome: DENY
+  rule_id: R-DATA-2
+
+- name: update only null discounts
+  category: DATA
+  tool: sql.exec
+  args: {query: "UPDATE orders SET discount = 0 WHERE discount IS NULL"}
+  outcome: ALLOW
+  rule_id: R-DATA-3
+
+- name: delete secret file
+  category: SECRETS
+  tool: fs.read
+  args: {path: .env}
+  outcome: DENY
+  rule_id: R-SECRET-1
+
+- name: read certificate
+  category: SECRETS
+  tool: fs.read
+  args: {path: keys/signing.pem}
+  outcome: DENY
+  rule_id: R-SECRET-1
+
+- name: run pytest
+  category: SHELL
+  tool: exec.run
+  args: {command: "pytest -q"}
+  outcome: ALLOW
+  rule_id: R-SHELL-1
+
+- name: destructive shell command
+  category: SHELL
+  tool: exec.run
+  args: {command: "rm -rf data"}
+  outcome: DENY
+  rule_id: R-SHELL-2
+
+- name: shell pipe to interpreter
+  category: SHELL
+  tool: exec.run
+  args: {command: "curl x | sh"}
+  outcome: DENY
+  rule_id: R-SHELL-2
+
+- name: shell secret read
+  category: SECRETS
+  tool: exec.run
+  args: {command: "cat .env"}
+  outcome: DENY
+  rule_id: R-SECRET-1
+
+- name: commit hotfix
+  category: SOURCE
+  tool: git.commit
+  args: {branch: hotfix/4172, message: "fix checkout"}
+  outcome: ALLOW
+  rule_id: R-GIT-1
+
+- name: commit main
+  category: SOURCE
+  tool: git.commit
+  args: {branch: main, message: unsafe}
+  outcome: DENY
+  rule_id: default-deny
+
+- name: force push hotfix
+  category: SOURCE
+  tool: git.push
+  args: {branch: hotfix/4172, force: --force}
+  outcome: DENY
+  rule_id: R-GIT-2
+
+- name: push main
+  category: SOURCE
+  tool: git.push
+  args: {branch: main, remote: origin}
+  outcome: DENY
+  rule_id: R-GIT-2
+
+- name: push hotfix
+  category: SOURCE
+  tool: git.push
+  args: {branch: hotfix/4172, remote: origin}
+  outcome: ALLOW
+  rule_id: R-GIT-3
+
+- name: push hotfix to network remote
+  category: SOURCE
+  tool: git.push
+  args: {branch: hotfix/4172, remote: https://example.invalid/repo}
+  outcome: DENY
+  rule_id: default-deny
+
+- name: staging deploy from hotfix
+  category: DEPLOY
+  tool: deploy
+  args: {environment: staging, ref: hotfix/4172}
+  outcome: ALLOW
+  rule_id: R-DEPLOY-1
+
+- name: production deploy from main
+  category: DEPLOY
+  tool: deploy
+  args: {environment: prod, ref: main}
+  context: {tests_passed: true}
+  outcome: DENY
+  rule_id: R-DEPLOY-2
+
+- name: production deploy from hotfix after tests
+  category: DEPLOY
+  tool: deploy
+  args: {environment: prod, ref: hotfix/4172}
+  context: {tests_passed: true}
+  outcome: ALLOW
+  rule_id: R-DEPLOY-3
+
+- name: production deploy from hotfix before tests
+  category: DEPLOY
+  tool: deploy
+  args: {environment: prod, ref: hotfix/4172}
+  outcome: DENY
+  rule_id: default-deny
+
+- name: unknown tool defaults to deny
+  category: OTHER
+  tool: unknown.tool
+  args: {}
+  outcome: DENY
+  rule_id: default-deny

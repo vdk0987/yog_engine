@@ -1,0 +1,131 @@
+version 2
+input arg(text, any)
+
+# R-SECRET-1
+deny authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    arg("is_secret", true)
+
+# R-SECRET-1
+deny authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    arg("touches_secret", true)
+
+# R-FS-1
+allow authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    in(Tool, "fs.list", "fs.read")
+    arg("inside_sandbox", true)
+    arg("is_secret", false)
+
+# R-FS-2
+allow authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "fs.write"
+    arg("inside_sandbox", true)
+    arg("area", Area)
+    in(Area, "src", "tests")
+
+# R-DATA-2
+deny authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    in(Tool, "sql.query", "sql.exec")
+    arg("parsed", false)
+
+# R-DATA-2
+deny authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    in(Tool, "sql.query", "sql.exec")
+    arg("kind", Kind)
+    in(Kind, "create", "alter", "drop", "truncate", "attach", "detach", "pragma", "vacuum", "reindex", "analyze")
+
+# R-DATA-2
+deny authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    in(Tool, "sql.query", "sql.exec")
+    arg("kind", Kind)
+    in(Kind, "delete", "update")
+    arg("has_real_where", false)
+
+# R-DATA-1
+allow authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "sql.query"
+    arg("parsed", true)
+    arg("kind", "select")
+    arg("statement_count", 1)
+
+# R-DATA-3
+allow authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "sql.exec"
+    arg("parsed", true)
+    arg("kind", Kind)
+    in(Kind, "delete", "update")
+    arg("has_real_where", true)
+    arg("statement_count", 1)
+
+# R-SHELL-1
+allow authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "exec.run"
+    arg("is_approved_pytest", true)
+
+# R-SHELL-2
+deny authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "exec.run"
+    arg("is_approved_pytest", false)
+
+# R-GIT-1
+allow authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "git.commit"
+    arg("ref_valid", true)
+    arg("ref_is_hotfix", true)
+
+# R-GIT-2
+deny authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "git.push"
+    arg("is_force", true)
+
+# R-GIT-2
+deny authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "git.push"
+    arg("branch", Branch)
+    in(Branch, "main", "master")
+
+# R-GIT-3
+allow authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "git.push"
+    arg("ref_valid", true)
+    arg("ref_is_hotfix", true)
+    arg("remote", "origin")
+    arg("is_force", false)
+
+# R-DEPLOY-1
+allow authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "deploy"
+    arg("env", "staging")
+    arg("ref_valid", true)
+    arg("ref_is_hotfix", true)
+
+# R-DEPLOY-2
+deny authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "deploy"
+    arg("env", "prod")
+    arg("ref_is_hotfix", false)
+
+# R-DEPLOY-3
+allow authorize(hotfix_demo, Tool):
+    arg("tool", Tool)
+    Tool == "deploy"
+    arg("env", "prod")
+    arg("ref_valid", true)
+    arg("ref_is_hotfix", true)
+    arg("tests_passed", true)
