@@ -79,16 +79,18 @@ quantified per request.
 | 10 runs | done | `--runs 10` in `compare.py` and `boundaries.py` |
 | 95% intervals | done | percentile bootstrap over run medians, 1,000 resamples, fixed seed |
 | CPU pinning | done | `adapters/pin.py`; driver pins itself and children (`--pin-cpu 0`) |
-| Linux data point | **not done in this run** | Windows 11 only; the CI `bindings` job passes on Linux, but full Linux benchmark numbers are pending `bench.yml` |
+| Linux data point | done | `benchmarks/results/linux/`; `bench.yml` run 46429116485 on commit `091f73c` |
 
 Every Windows number in `BENCHMARKS.md` is from the pinned run. Intervals cover
 sampling noise only. They do not cover machine, OS, compiler or translation
 bias.
 
 **Residual limitation:** platform generality is not claimed. The Linux workflow
-is the mechanism for closing this: its build and binding jobs already pass in
-CI, but its measurement job has not yet produced numbers. Those numbers must be
-reported even if they disagree with the Windows results.
+has now produced a complete measurement set, committed under
+`benchmarks/results/linux/`. It uses a shared GitHub-hosted runner, so hardware,
+OS, compiler and background-load differences remain threats to validity. The
+Linux and Windows results are reported side by side rather than substituted for
+one another.
 
 ## 6. Preregistered hypotheses including expected losses
 
@@ -117,6 +119,10 @@ Checked against the results:
 - YOG is described as an experimental C-based engine, not production-ready.
 - The Go pairing is labelled asymmetric everywhere it appears.
 - The `common` corpus is used for timing; `full` only for the gap.
+- The cross-engine tables are labelled as a **pre-index snapshot**: they predate
+  the first-argument fact index, which changes the deny and join paths. They are
+  not presented as current YOG performance; a post-index rerun is tracked in
+  `BENCHMARKS.md` §11.
 
 ## 8. Reproducibility
 
@@ -129,9 +135,9 @@ Checked against the results:
   are ignored.
 - One command sequence reproduces every artefact (`BENCHMARKS.md` §3).
 
-**Residual limitation:** the committed JSON/Markdown artefacts are from one
-Windows machine. A rerun on different hardware will produce different numbers,
-and that is expected.
+**Residual limitation:** the committed JSON/Markdown artefacts come from one
+Windows desktop and one Linux GitHub-hosted runner. A rerun on different
+hardware will produce different numbers, and that is expected.
 
 ## What would change the conclusion
 
@@ -145,4 +151,4 @@ The study would be invalidated, not merely weakened, if:
   kept anyway.
 
 None of these happened in this pass. External review remains the largest open
-gap, followed by the missing Linux data point.
+gap; the Linux data point is now committed alongside the Windows results.

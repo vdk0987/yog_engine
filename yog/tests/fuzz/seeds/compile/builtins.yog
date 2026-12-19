@@ -1,0 +1,17 @@
+version 2
+
+input arg(text, any)
+
+deny run_tool(U, "shell"):
+    arg("command", C)
+    matches(C, "(?i)rm\\s+-rf|curl[^|]*\\|\\s*sh")
+
+deny run_tool(U, "read_file"):
+    arg("path", P)
+    not under(P, "/workspace")
+
+allow run_tool(U, "http_request"):
+    arg("url", U2)
+    starts_with(U2, "https://")
+    contains(U2, ".example.com/")
+    obligation seen(U2)

@@ -1,0 +1,9 @@
+version 2
+
+fact approved_tool(read_file)
+fact approved_tool(shell)
+fact role(alice, admin)
+
+allow read(U, "report"):
+    role(U, "admin")
+    obligation audit("report")

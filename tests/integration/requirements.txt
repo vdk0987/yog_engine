@@ -1,0 +1,8 @@
+pytest==9.2.0
+langchain-core==1.8.5
+openai-agents==0.26.0
+claude-agent-sdk==0.2.189
+# MCP 1.30 is the current v1 API line used by the stdio interoperability test.
+mcp==1.30.0
+requests==2.34.2
+PyYAML==6.0.3

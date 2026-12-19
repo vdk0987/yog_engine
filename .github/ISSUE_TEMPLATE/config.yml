@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/yog-AGuardrailSystem/yog_engine/security/advisories/new
+    about: Please report suspected vulnerabilities privately, never in a public issue.
+  - name: Read the threat model first
+    url: https://github.com/yog-AGuardrailSystem/yog_engine/blob/main/docs/SECURITY.md
+    about: What YOG protects, what it assumes, and what is out of scope.

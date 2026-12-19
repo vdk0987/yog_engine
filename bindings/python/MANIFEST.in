@@ -1,0 +1,12 @@
+# Files for the source distribution.  The C sources are included so the
+# yog_shared library can be compiled from an sdist; wheels built on CI bundle
+# a pre-built libyog for each platform.
+include README.md
+include LICENSE
+include pyproject.toml
+include setup.py
+recursive-include ../yog/src *.c *.h
+recursive-include ../yog/include *.h
+recursive-include ../yog/tests *.c *.h *.py
+graft ../yog/CMakeLists.txt
+graft ../yog/cmake

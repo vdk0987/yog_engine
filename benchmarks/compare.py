@@ -218,16 +218,20 @@ def harness_table(command: list[str], rows: list[dict], runs: int,
         require_decision(row["label"], row["expected"], decisions[row["label"]])
     return {label: summarize_runs(samples) for label, samples in collected.items()}
 
-
 def bench_c_table(bench: Path, corpus: Path, rows: list[dict], runs: int,
-                  iterations: int) -> dict[str, dict]:
+                  iterations: int, warmup: int = 100) -> dict[str, dict]:
     table: dict[str, list[list[int]]] = {row["label"]: [] for row in rows}
     for row in rows:
         for _ in range(runs):
             completed = subprocess.run([
                 str(bench), "check", str(corpus), row["actor"], row["action"],
-                row["resource"], "--iterations", str(iterations),
+                row["resource"],
+                "--iterations", str(iterations),
+                "--warmup", str(warmup),
             ], capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if completed.returncode != 0:
+                raise SystemExit(
+                    f"C benchmark failed for {row['label']}: {completed.stderr}")
             payload = json.loads(completed.stdout.strip().splitlines()[-1])
             require_decision(row["label"], row["expected"], payload.get("decision"))
             table[row["label"]].append([int(payload["p50_us"] * 1000)])
@@ -479,8 +483,10 @@ def main() -> int:
              "--policy", str(targets["opa"] / "policy.rego")],
             "prepare_ns", args.runs)
 
-        warm["yog-c"] = bench_c_table(paths["yog-c"], corpus, rows, args.runs,
-                                      args.iterations)
+        warm["yog-c"] = bench_c_table(
+            paths["yog-c"], corpus, rows,
+            args.runs, args.iterations, args.warmup
+        )
         load["yog-c"] = harness_load(
             [str(paths["yog-c"]), "compile", str(corpus), "--iterations", "20"],
             "p50_us", args.runs, scale=1000)

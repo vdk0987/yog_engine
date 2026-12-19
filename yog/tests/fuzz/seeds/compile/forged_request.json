@@ -1,0 +1,1 @@
+{"actor":"mallory","action":"run_tool","resource":"shell","args":{"input":{"command":"rm -rf /"},"shell":{"parsed":true,"rm_rf":true}},"env":{"stage":"prod","context_tainted":true},"now":0}

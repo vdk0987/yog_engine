@@ -1,0 +1,1433 @@
+{
+  "generated_at": "2026-11-30T13:33:23.346556+00:00",
+  "profile": "common",
+  "versions": {
+    "git_commit": "091f73c656e99c81c8b1fd3607ab87673f7193b5",
+    "python": "3.11.18",
+    "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+    "machine": "x86_64",
+    "engines": {
+      "yog": "source 091f73c (shared library + bindings)",
+      "casbin": "casbin 1.43.0",
+      "opa": "Version: 1.22.4",
+      "cedar": "cedar-policy 4.14.1 (Rust SDK)"
+    }
+  },
+  "config": {
+    "runs": 10,
+    "iterations": 500,
+    "warmup": 50,
+    "ci": "95% percentile bootstrap over run medians",
+    "cpu": "pinned to CPU 0"
+  },
+  "requests": {
+    "small": [
+      "admin allow",
+      "team join allow",
+      "guest default deny",
+      "unmapped deny"
+    ],
+    "medium": [
+      "admin allow",
+      "team join allow",
+      "guest default deny",
+      "unmapped deny"
+    ],
+    "large": [
+      "admin allow",
+      "team join allow",
+      "guest default deny",
+      "unmapped deny"
+    ]
+  },
+  "boundaries": {
+    "python-in-process": {
+      "description": "YOG-Python (ctypes) and Casbin both run in CPython. Native runtime: same.",
+      "sizes": {
+        "small": {
+          "yog-python": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 7.0149532,
+                "p50_us": 5.906,
+                "p95_us": 13.405,
+                "p99_us": 16.06,
+                "max_us": 86.732,
+                "throughput_per_s": 142552.62601039163,
+                "runs": 10,
+                "ci_low_us": 5.901,
+                "ci_high_us": 5.981
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 7.1621452,
+                "p50_us": 5.98175,
+                "p95_us": 14.377,
+                "p99_us": 16.18,
+                "max_us": 42.85,
+                "throughput_per_s": 139622.9721787824,
+                "runs": 10,
+                "ci_low_us": 5.981,
+                "ci_high_us": 6.062
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 5.941088,
+                "p50_us": 5.861,
+                "p95_us": 5.971,
+                "p99_us": 6.733,
+                "max_us": 32.07,
+                "throughput_per_s": 168319.33814143133,
+                "runs": 10,
+                "ci_low_us": 5.831,
+                "ci_high_us": 5.871
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 5.929158,
+                "p50_us": 5.8605,
+                "p95_us": 5.962,
+                "p99_us": 6.723,
+                "max_us": 23.284,
+                "throughput_per_s": 168658.0118121325,
+                "runs": 10,
+                "ci_low_us": 5.851,
+                "ci_high_us": 5.861
+              }
+            },
+            "load": {
+              "samples": 100,
+              "mean_us": 44.81147,
+              "p50_us": 43.5545,
+              "p95_us": 52.439,
+              "p99_us": 75.302,
+              "max_us": 75.302,
+              "throughput_per_s": 22315.715150607644,
+              "runs": 10,
+              "ci_low_us": 42.835,
+              "ci_high_us": 44.162
+            }
+          },
+          "casbin": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 84.7827214,
+                "p50_us": 71.2815,
+                "p95_us": 144.492,
+                "p99_us": 210.446,
+                "max_us": 3786.94,
+                "throughput_per_s": 11794.856115576398,
+                "runs": 10,
+                "ci_low_us": 71.123,
+                "ci_high_us": 71.644
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 94.3904654,
+                "p50_us": 83.076,
+                "p95_us": 150.904,
+                "p99_us": 194.325,
+                "max_us": 4209.261,
+                "throughput_per_s": 10594.290384757442,
+                "runs": 10,
+                "ci_low_us": 83.011,
+                "ci_high_us": 83.672
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 119.6795392,
+                "p50_us": 108.1455,
+                "p95_us": 171.221,
+                "p99_us": 240.392,
+                "max_us": 4556.654,
+                "throughput_per_s": 8355.64714473767,
+                "runs": 10,
+                "ci_low_us": 107.692,
+                "ci_high_us": 108.634
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 120.7532084,
+                "p50_us": 108.1705,
+                "p95_us": 170.841,
+                "p99_us": 239.881,
+                "max_us": 4348.683,
+                "throughput_per_s": 8281.353458431173,
+                "runs": 10,
+                "ci_low_us": 108.023,
+                "ci_high_us": 108.774
+              }
+            },
+            "load": {
+              "samples": 100,
+              "mean_us": 884.81839,
+              "p50_us": 803.80325,
+              "p95_us": 1488.628,
+              "p99_us": 4893.848,
+              "max_us": 4893.848,
+              "throughput_per_s": 1130.1754250383515,
+              "runs": 10,
+              "ci_low_us": 784.865,
+              "ci_high_us": 846.54
+            }
+          }
+        },
+        "medium": {
+          "yog-python": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 6.0539484,
+                "p50_us": 5.9615,
+                "p95_us": 6.091,
+                "p99_us": 6.933,
+                "max_us": 35.737,
+                "throughput_per_s": 165181.45413991305,
+                "runs": 10,
+                "ci_low_us": 5.942,
+                "ci_high_us": 5.971
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 6.290493000000001,
+                "p50_us": 6.2115,
+                "p95_us": 6.342,
+                "p99_us": 7.303,
+                "max_us": 24.225,
+                "throughput_per_s": 158970.05210879337,
+                "runs": 10,
+                "ci_low_us": 6.172,
+                "ci_high_us": 6.222
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 6.0084602,
+                "p50_us": 5.921,
+                "p95_us": 6.061,
+                "p99_us": 6.723,
+                "max_us": 47.73,
+                "throughput_per_s": 166431.9920101992,
+                "runs": 10,
+                "ci_low_us": 5.891,
+                "ci_high_us": 5.981
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 6.0462794,
+                "p50_us": 5.971,
+                "p95_us": 6.082,
+                "p99_us": 6.743,
+                "max_us": 30.077,
+                "throughput_per_s": 165390.96754278342,
+                "runs": 10,
+                "ci_low_us": 5.951,
+                "ci_high_us": 5.982
+              }
+            },
+            "load": {
+              "samples": 100,
+              "mean_us": 812.7688,
+              "p50_us": 812.43175,
+              "p95_us": 840.73,
+              "p99_us": 864.886,
+              "max_us": 864.886,
+              "throughput_per_s": 1230.3621890997786,
+              "runs": 10,
+              "ci_low_us": 806.922,
+              "ci_high_us": 820.482
+            }
+          },
+          "casbin": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 82.3040164,
+                "p50_us": 71.04875,
+                "p95_us": 140.013,
+                "p99_us": 188.033,
+                "max_us": 4500.909,
+                "throughput_per_s": 12150.07533945816,
+                "runs": 10,
+                "ci_low_us": 70.994,
+                "ci_high_us": 71.314
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 94.0189996,
+                "p50_us": 82.61,
+                "p95_us": 152.116,
+                "p99_us": 189.957,
+                "max_us": 4691.337,
+                "throughput_per_s": 10636.148057886801,
+                "runs": 10,
+                "ci_low_us": 82.309,
+                "ci_high_us": 83.692
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 214.651026,
+                "p50_us": 203.02875,
+                "p95_us": 267.963,
+                "p99_us": 341.632,
+                "max_us": 4978.197,
+                "throughput_per_s": 4658.724528994332,
+                "runs": 10,
+                "ci_low_us": 202.57,
+                "ci_high_us": 203.156
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 216.9944828,
+                "p50_us": 203.98575,
+                "p95_us": 273.544,
+                "p99_us": 353.194,
+                "max_us": 4708.269,
+                "throughput_per_s": 4608.412099222275,
+                "runs": 10,
+                "ci_low_us": 203.647,
+                "ci_high_us": 204.76
+              }
+            },
+            "load": {
+              "samples": 100,
+              "mean_us": 4578.55129,
+              "p50_us": 4084.31875,
+              "p95_us": 4698.891,
+              "p99_us": 14511.503,
+              "max_us": 14511.503,
+              "throughput_per_s": 218.40969701138806,
+              "runs": 10,
+              "ci_low_us": 4037.803,
+              "ci_high_us": 4348.667
+            }
+          }
+        },
+        "large": {
+          "yog-python": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 6.026977,
+                "p50_us": 5.9115,
+                "p95_us": 6.061,
+                "p99_us": 8.696,
+                "max_us": 31.619,
+                "throughput_per_s": 165920.6597270904,
+                "runs": 10,
+                "ci_low_us": 5.891,
+                "ci_high_us": 5.941
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 6.2854314,
+                "p50_us": 6.16425,
+                "p95_us": 6.332,
+                "p99_us": 9.498,
+                "max_us": 30.848,
+                "throughput_per_s": 159098.06922719738,
+                "runs": 10,
+                "ci_low_us": 6.141,
+                "ci_high_us": 6.182
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 6.072047599999999,
+                "p50_us": 5.966,
+                "p95_us": 6.102,
+                "p99_us": 7.434,
+                "max_us": 31.499,
+                "throughput_per_s": 164689.09104072241,
+                "runs": 10,
+                "ci_low_us": 5.952,
+                "ci_high_us": 6.001
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 6.058848,
+                "p50_us": 5.961,
+                "p95_us": 6.081,
+                "p99_us": 7.424,
+                "max_us": 37.27,
+                "throughput_per_s": 165047.87708818575,
+                "runs": 10,
+                "ci_low_us": 5.952,
+                "ci_high_us": 5.962
+              }
+            },
+            "load": {
+              "samples": 100,
+              "mean_us": 32983.68573,
+              "p50_us": 32864.77475,
+              "p95_us": 33761.067,
+              "p99_us": 35890.349,
+              "max_us": 35890.349,
+              "throughput_per_s": 30.318018677047345,
+              "runs": 10,
+              "ci_low_us": 32795.271,
+              "ci_high_us": 32931.748
+            }
+          },
+          "casbin": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 82.15048080000001,
+                "p50_us": 70.80275,
+                "p95_us": 139.211,
+                "p99_us": 174.287,
+                "max_us": 6171.25,
+                "throughput_per_s": 12172.783290636566,
+                "runs": 10,
+                "ci_low_us": 70.582,
+                "ci_high_us": 71.259
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 95.12722199999999,
+                "p50_us": 84.0105,
+                "p95_us": 153.919,
+                "p99_us": 200.958,
+                "max_us": 280.097,
+                "throughput_per_s": 10512.238021625397,
+                "runs": 10,
+                "ci_low_us": 83.937,
+                "ci_high_us": 84.579
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 715.9799608,
+                "p50_us": 698.289,
+                "p95_us": 780.077,
+                "p99_us": 875.928,
+                "max_us": 8493.538,
+                "throughput_per_s": 1396.6871347665237,
+                "runs": 10,
+                "ci_low_us": 695.143,
+                "ci_high_us": 723.577
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 711.2970156,
+                "p50_us": 698.258,
+                "p95_us": 770.197,
+                "p99_us": 856.43,
+                "max_us": 11787.774,
+                "throughput_per_s": 1405.8824626959392,
+                "runs": 10,
+                "ci_low_us": 697.481,
+                "ci_high_us": 700.412
+              }
+            },
+            "load": {
+              "samples": 100,
+              "mean_us": 36207.56032,
+              "p50_us": 31175.50475,
+              "p95_us": 52979.645,
+              "p99_us": 67129.039,
+              "max_us": 67129.039,
+              "throughput_per_s": 27.618541298062247,
+              "runs": 10,
+              "ci_low_us": 30576.328,
+              "ci_high_us": 32933.504
+            }
+          }
+        }
+      }
+    },
+    "rust-in-process": {
+      "description": "YOG-Rust (safe wrapper) and the Cedar Rust SDK both run in a Rust process. Native runtime: same.",
+      "sizes": {
+        "small": {
+          "yog-rust": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 0.5228134,
+                "p50_us": 0.521,
+                "p95_us": 0.551,
+                "p99_us": 0.572,
+                "max_us": 4.048,
+                "throughput_per_s": 1912728.3271622343,
+                "runs": 10,
+                "ci_low_us": 0.511,
+                "ci_high_us": 0.531
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 0.6634134,
+                "p50_us": 0.632,
+                "p95_us": 0.662,
+                "p99_us": 0.692,
+                "max_us": 26.459,
+                "throughput_per_s": 1507355.7453014967,
+                "runs": 10,
+                "ci_low_us": 0.631,
+                "ci_high_us": 0.651
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 0.5667054,
+                "p50_us": 0.556,
+                "p95_us": 0.601,
+                "p99_us": 0.631,
+                "max_us": 28.033,
+                "throughput_per_s": 1764585.267759933,
+                "runs": 10,
+                "ci_low_us": 0.541,
+                "ci_high_us": 0.571
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 0.5555872000000001,
+                "p50_us": 0.551,
+                "p95_us": 0.601,
+                "p99_us": 0.621,
+                "max_us": 0.691,
+                "throughput_per_s": 1799897.4778396622,
+                "runs": 10,
+                "ci_low_us": 0.551,
+                "ci_high_us": 0.561
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 70.4311,
+              "p50_us": 69.956,
+              "p95_us": 76.143,
+              "p99_us": 76.143,
+              "max_us": 76.143,
+              "throughput_per_s": 14198.273206012685,
+              "runs": 10,
+              "ci_low_us": 67.497,
+              "ci_high_us": 73.698
+            }
+          },
+          "cedar-rust": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 3.840848,
+                "p50_us": 3.777,
+                "p95_us": 3.897,
+                "p99_us": 3.978,
+                "max_us": 55.153,
+                "throughput_per_s": 260359.1706831408,
+                "runs": 10,
+                "ci_low_us": 3.747,
+                "ci_high_us": 3.807
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 3.5927594,
+                "p50_us": 3.532,
+                "p95_us": 3.637,
+                "p99_us": 3.717,
+                "max_us": 25.578,
+                "throughput_per_s": 278337.59199127,
+                "runs": 10,
+                "ci_low_us": 3.526,
+                "ci_high_us": 3.557
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 3.214555,
+                "p50_us": 3.176,
+                "p95_us": 3.236,
+                "p99_us": 3.286,
+                "max_us": 25.829,
+                "throughput_per_s": 311085.0490969978,
+                "runs": 10,
+                "ci_low_us": 3.166,
+                "ci_high_us": 3.196
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 3.2299242,
+                "p50_us": 3.17625,
+                "p95_us": 3.246,
+                "p99_us": 3.306,
+                "max_us": 40.246,
+                "throughput_per_s": 309604.7888678007,
+                "runs": 10,
+                "ci_low_us": 3.166,
+                "ci_high_us": 3.196
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 1690.6125,
+              "p50_us": 1699.574,
+              "p95_us": 1713.39,
+              "p99_us": 1713.39,
+              "max_us": 1713.39,
+              "throughput_per_s": 591.501600751207,
+              "runs": 10,
+              "ci_low_us": 1668.977,
+              "ci_high_us": 1707.64
+            }
+          }
+        },
+        "medium": {
+          "yog-rust": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 0.536335,
+                "p50_us": 0.521,
+                "p95_us": 0.541,
+                "p99_us": 0.561,
+                "max_us": 27.261,
+                "throughput_per_s": 1864506.3253377087,
+                "runs": 10,
+                "ci_low_us": 0.521,
+                "ci_high_us": 0.521
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 0.6592224,
+                "p50_us": 0.641,
+                "p95_us": 0.701,
+                "p99_us": 0.722,
+                "max_us": 26.009,
+                "throughput_per_s": 1516938.744799934,
+                "runs": 10,
+                "ci_low_us": 0.641,
+                "ci_high_us": 0.671
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 0.5617502,
+                "p50_us": 0.5515,
+                "p95_us": 0.591,
+                "p99_us": 0.611,
+                "max_us": 11.893,
+                "throughput_per_s": 1780150.6790740795,
+                "runs": 10,
+                "ci_low_us": 0.55,
+                "ci_high_us": 0.571
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 0.5538002,
+                "p50_us": 0.551,
+                "p95_us": 0.581,
+                "p99_us": 0.592,
+                "max_us": 10.129,
+                "throughput_per_s": 1805705.378943525,
+                "runs": 10,
+                "ci_low_us": 0.541,
+                "ci_high_us": 0.561
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 896.3755,
+              "p50_us": 894.6265,
+              "p95_us": 929.206,
+              "p99_us": 929.206,
+              "max_us": 929.206,
+              "throughput_per_s": 1115.6038959119253,
+              "runs": 10,
+              "ci_low_us": 887.438,
+              "ci_high_us": 910.261
+            }
+          },
+          "cedar-rust": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 3.8780761999999998,
+                "p50_us": 3.76225,
+                "p95_us": 3.888,
+                "p99_us": 6.272,
+                "max_us": 29.606,
+                "throughput_per_s": 257859.81203773146,
+                "runs": 10,
+                "ci_low_us": 3.738,
+                "ci_high_us": 3.837
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 3.6163288,
+                "p50_us": 3.5315,
+                "p95_us": 3.647,
+                "p99_us": 5.761,
+                "max_us": 28.153,
+                "throughput_per_s": 276523.52850216493,
+                "runs": 10,
+                "ci_low_us": 3.497,
+                "ci_high_us": 3.607
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 3.2357764,
+                "p50_us": 3.176,
+                "p95_us": 3.266,
+                "p99_us": 3.316,
+                "max_us": 29.145,
+                "throughput_per_s": 309044.84005755157,
+                "runs": 10,
+                "ci_low_us": 3.166,
+                "ci_high_us": 3.236
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 3.2337538,
+                "p50_us": 3.186,
+                "p95_us": 3.286,
+                "p99_us": 3.336,
+                "max_us": 21.961,
+                "throughput_per_s": 309238.13680559106,
+                "runs": 10,
+                "ci_low_us": 3.166,
+                "ci_high_us": 3.246
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 5033.739,
+              "p50_us": 5021.5985,
+              "p95_us": 5121.356,
+              "p99_us": 5121.356,
+              "max_us": 5121.356,
+              "throughput_per_s": 198.65948552358395,
+              "runs": 10,
+              "ci_low_us": 5009.595,
+              "ci_high_us": 5045.733
+            }
+          }
+        },
+        "large": {
+          "yog-rust": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 0.533909,
+                "p50_us": 0.521,
+                "p95_us": 0.55,
+                "p99_us": 0.581,
+                "max_us": 10.911,
+                "throughput_per_s": 1872978.353989163,
+                "runs": 10,
+                "ci_low_us": 0.521,
+                "ci_high_us": 0.531
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 0.7170258,
+                "p50_us": 0.711,
+                "p95_us": 0.742,
+                "p99_us": 0.771,
+                "max_us": 13.105,
+                "throughput_per_s": 1394649.955413041,
+                "runs": 10,
+                "ci_low_us": 0.692,
+                "ci_high_us": 0.721
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 0.6357378,
+                "p50_us": 0.621,
+                "p95_us": 0.661,
+                "p99_us": 0.691,
+                "max_us": 12.273,
+                "throughput_per_s": 1572975.5254446093,
+                "runs": 10,
+                "ci_low_us": 0.621,
+                "ci_high_us": 0.631
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 0.6349052000000001,
+                "p50_us": 0.621,
+                "p95_us": 0.671,
+                "p99_us": 0.701,
+                "max_us": 11.541,
+                "throughput_per_s": 1575038.28918081,
+                "runs": 10,
+                "ci_low_us": 0.621,
+                "ci_high_us": 0.631
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 33834.2455,
+              "p50_us": 33794.3815,
+              "p95_us": 34150.095,
+              "p99_us": 34150.095,
+              "max_us": 34150.095,
+              "throughput_per_s": 29.555853403026234,
+              "runs": 10,
+              "ci_low_us": 33725.958,
+              "ci_high_us": 33996.336
+            }
+          },
+          "cedar-rust": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 3.8253692,
+                "p50_us": 3.7475,
+                "p95_us": 3.887,
+                "p99_us": 3.947,
+                "max_us": 39.585,
+                "throughput_per_s": 261412.67619345084,
+                "runs": 10,
+                "ci_low_us": 3.727,
+                "ci_high_us": 3.847
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 3.6049072,
+                "p50_us": 3.522,
+                "p95_us": 3.657,
+                "p99_us": 3.737,
+                "max_us": 24.737,
+                "throughput_per_s": 277399.6512309665,
+                "runs": 10,
+                "ci_low_us": 3.497,
+                "ci_high_us": 3.617
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 3.2224452,
+                "p50_us": 3.171,
+                "p95_us": 3.307,
+                "p99_us": 3.367,
+                "max_us": 19.667,
+                "throughput_per_s": 310323.35321016476,
+                "runs": 10,
+                "ci_low_us": 3.136,
+                "ci_high_us": 3.246
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 3.2216750000000003,
+                "p50_us": 3.171,
+                "p95_us": 3.316,
+                "p99_us": 3.367,
+                "max_us": 13.035,
+                "throughput_per_s": 310397.5416514701,
+                "runs": 10,
+                "ci_low_us": 3.136,
+                "ci_high_us": 3.256
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 28378.742100000003,
+              "p50_us": 28148.716,
+              "p95_us": 29493.644,
+              "p99_us": 29493.644,
+              "max_us": 29493.644,
+              "throughput_per_s": 35.23764360225114,
+              "runs": 10,
+              "ci_low_us": 28028.96,
+              "ci_high_us": 29126.354
+            }
+          }
+        }
+      }
+    },
+    "go-in-process": {
+      "description": "YOG-Go calls the C ABI via syscall/cgo; OPA is the Go SDK. Both run in a Go process, but only the YOG side pays an FFI boundary. Read the two as bounds, not as a pure engine comparison.",
+      "sizes": {
+        "small": {
+          "yog-go": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 1.242117,
+                "p50_us": 0.972,
+                "p95_us": 1.122,
+                "p99_us": 11.191,
+                "max_us": 23.965,
+                "throughput_per_s": 805077.1384660221,
+                "runs": 10,
+                "ci_low_us": 0.962,
+                "ci_high_us": 0.991
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 1.4523986,
+                "p50_us": 1.1075,
+                "p95_us": 1.313,
+                "p99_us": 11.753,
+                "max_us": 117.992,
+                "throughput_per_s": 688516.2241274538,
+                "runs": 10,
+                "ci_low_us": 1.102,
+                "ci_high_us": 1.143
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 1.2872013999999998,
+                "p50_us": 0.9765,
+                "p95_us": 1.152,
+                "p99_us": 11.492,
+                "max_us": 76.995,
+                "throughput_per_s": 776879.2047615859,
+                "runs": 10,
+                "ci_low_us": 0.972,
+                "ci_high_us": 0.993
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 1.3474444,
+                "p50_us": 0.972,
+                "p95_us": 1.203,
+                "p99_us": 11.611,
+                "max_us": 90.56,
+                "throughput_per_s": 742145.6499429586,
+                "runs": 10,
+                "ci_low_us": 0.972,
+                "ci_high_us": 0.992
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 101.633,
+              "p50_us": 99.1665,
+              "p95_us": 157.636,
+              "p99_us": 157.636,
+              "max_us": 157.636,
+              "throughput_per_s": 9839.3238416656,
+              "runs": 10,
+              "ci_low_us": 85.02,
+              "ci_high_us": 113.173
+            }
+          },
+          "opa-go": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 43.4927786,
+                "p50_us": 33.7385,
+                "p95_us": 97.363,
+                "p99_us": 174.398,
+                "max_us": 850.579,
+                "throughput_per_s": 22992.322684115657,
+                "runs": 10,
+                "ci_low_us": 31.088,
+                "ci_high_us": 34.094
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 38.7977676,
+                "p50_us": 26.5775,
+                "p95_us": 89.408,
+                "p99_us": 156.123,
+                "max_us": 863.413,
+                "throughput_per_s": 25774.67885033674,
+                "runs": 10,
+                "ci_low_us": 26.299,
+                "ci_high_us": 27.461
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 33.7091296,
+                "p50_us": 22.11175,
+                "p95_us": 83.707,
+                "p99_us": 147.968,
+                "max_us": 740.021,
+                "throughput_per_s": 29665.553868231593,
+                "runs": 10,
+                "ci_low_us": 21.66,
+                "ci_high_us": 22.261
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 33.338553999999995,
+                "p50_us": 22.0235,
+                "p95_us": 83.387,
+                "p99_us": 147.607,
+                "max_us": 254.198,
+                "throughput_per_s": 29995.302135779497,
+                "runs": 10,
+                "ci_low_us": 21.515,
+                "ci_high_us": 22.673
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 959.9034,
+              "p50_us": 947.2605,
+              "p95_us": 1210.466,
+              "p99_us": 1210.466,
+              "max_us": 1210.466,
+              "throughput_per_s": 1041.7714949233434,
+              "runs": 10,
+              "ci_low_us": 843.746,
+              "ci_high_us": 1171.351
+            }
+          }
+        },
+        "medium": {
+          "yog-go": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 1.248699,
+                "p50_us": 0.972,
+                "p95_us": 2.274,
+                "p99_us": 6.192,
+                "max_us": 74.429,
+                "throughput_per_s": 800833.5075146212,
+                "runs": 10,
+                "ci_low_us": 0.962,
+                "ci_high_us": 0.991
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 1.5479804,
+                "p50_us": 1.1175,
+                "p95_us": 2.465,
+                "p99_us": 12.423,
+                "max_us": 79.94,
+                "throughput_per_s": 646003.011407638,
+                "runs": 10,
+                "ci_low_us": 1.112,
+                "ci_high_us": 1.132
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 1.3065502,
+                "p50_us": 0.972,
+                "p95_us": 2.094,
+                "p99_us": 11.652,
+                "max_us": 35.627,
+                "throughput_per_s": 765374.3422946933,
+                "runs": 10,
+                "ci_low_us": 0.971,
+                "ci_high_us": 0.982
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 1.319105,
+                "p50_us": 0.9715,
+                "p95_us": 1.173,
+                "p99_us": 11.812,
+                "max_us": 54.512,
+                "throughput_per_s": 758089.7654091221,
+                "runs": 10,
+                "ci_low_us": 0.962,
+                "ci_high_us": 0.982
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 983.6049,
+              "p50_us": 951.263,
+              "p95_us": 1099.156,
+              "p99_us": 1099.156,
+              "max_us": 1099.156,
+              "throughput_per_s": 1016.6683797528866,
+              "runs": 10,
+              "ci_low_us": 934.266,
+              "ci_high_us": 1094.577
+            }
+          },
+          "opa-go": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 129.7071944,
+                "p50_us": 90.76575,
+                "p95_us": 257.624,
+                "p99_us": 309.962,
+                "max_us": 867.17,
+                "throughput_per_s": 7709.672579272133,
+                "runs": 10,
+                "ci_low_us": 88.621,
+                "ci_high_us": 92.429
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 127.84105100000001,
+                "p50_us": 85.746,
+                "p95_us": 254.318,
+                "p99_us": 298.511,
+                "max_us": 876.979,
+                "throughput_per_s": 7822.21353921754,
+                "runs": 10,
+                "ci_low_us": 84.558,
+                "ci_high_us": 87.795
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 119.2777366,
+                "p50_us": 79.239,
+                "p95_us": 246.463,
+                "p99_us": 286.668,
+                "max_us": 846.15,
+                "throughput_per_s": 8383.794231051832,
+                "runs": 10,
+                "ci_low_us": 78.643,
+                "ci_high_us": 80.632
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 118.8545902,
+                "p50_us": 79.08875,
+                "p95_us": 246.534,
+                "p99_us": 293.742,
+                "max_us": 709.874,
+                "throughput_per_s": 8413.64223558612,
+                "runs": 10,
+                "ci_low_us": 78.597,
+                "ci_high_us": 80.01
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 1011.1478000000001,
+              "p50_us": 995.4565,
+              "p95_us": 1126.928,
+              "p99_us": 1126.928,
+              "max_us": 1126.928,
+              "throughput_per_s": 988.9751033429534,
+              "runs": 10,
+              "ci_low_us": 955.606,
+              "ci_high_us": 1109.205
+            }
+          }
+        },
+        "large": {
+          "yog-go": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 1.2765702,
+                "p50_us": 0.962,
+                "p95_us": 1.272,
+                "p99_us": 11.672,
+                "max_us": 30.738,
+                "throughput_per_s": 783349.0081469864,
+                "runs": 10,
+                "ci_low_us": 0.952,
+                "ci_high_us": 0.972
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 1.5170432,
+                "p50_us": 1.172,
+                "p95_us": 1.443,
+                "p99_us": 12.033,
+                "max_us": 33.412,
+                "throughput_per_s": 659177.0095933985,
+                "runs": 10,
+                "ci_low_us": 1.172,
+                "ci_high_us": 1.182
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 1.3375326,
+                "p50_us": 1.042,
+                "p95_us": 1.202,
+                "p99_us": 11.742,
+                "max_us": 45.035,
+                "throughput_per_s": 747645.3284204063,
+                "runs": 10,
+                "ci_low_us": 1.042,
+                "ci_high_us": 1.042
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 1.4055762,
+                "p50_us": 1.03725,
+                "p95_us": 1.253,
+                "p99_us": 11.852,
+                "max_us": 53.32,
+                "throughput_per_s": 711452.0009658673,
+                "runs": 10,
+                "ci_low_us": 1.032,
+                "ci_high_us": 1.042
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 34388.686799999996,
+              "p50_us": 34419.712,
+              "p95_us": 35286.061,
+              "p99_us": 35286.061,
+              "max_us": 35286.061,
+              "throughput_per_s": 29.079330822251695,
+              "runs": 10,
+              "ci_low_us": 34136.63,
+              "ci_high_us": 34720.598
+            }
+          },
+          "opa-go": {
+            "requests": {
+              "admin allow": {
+                "samples": 5000,
+                "mean_us": 1224.9043764,
+                "p50_us": 849.935,
+                "p95_us": 2198.872,
+                "p99_us": 2340.61,
+                "max_us": 3766.98,
+                "throughput_per_s": 816.3902581024365,
+                "runs": 10,
+                "ci_low_us": 846.806,
+                "ci_high_us": 858.779
+              },
+              "team join allow": {
+                "samples": 5000,
+                "mean_us": 1221.7946906000002,
+                "p50_us": 848.44225,
+                "p95_us": 2212.058,
+                "p99_us": 2410.129,
+                "max_us": 3415.169,
+                "throughput_per_s": 818.4681171833536,
+                "runs": 10,
+                "ci_low_us": 842.082,
+                "ci_high_us": 857.702
+              },
+              "guest default deny": {
+                "samples": 5000,
+                "mean_us": 1207.5238944,
+                "p50_us": 836.427,
+                "p95_us": 2180.719,
+                "p99_us": 2432.372,
+                "max_us": 3559.35,
+                "throughput_per_s": 828.1409623756427,
+                "runs": 10,
+                "ci_low_us": 832.875,
+                "ci_high_us": 847.493
+              },
+              "unmapped deny": {
+                "samples": 5000,
+                "mean_us": 1206.9623689999999,
+                "p50_us": 838.51625,
+                "p95_us": 2178.866,
+                "p99_us": 2377.288,
+                "max_us": 3958.4,
+                "throughput_per_s": 828.5262454607646,
+                "runs": 10,
+                "ci_low_us": 836.352,
+                "ci_high_us": 844.272
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 837.8179,
+              "p50_us": 838.421,
+              "p95_us": 902.826,
+              "p99_us": 902.826,
+              "max_us": 902.826,
+              "throughput_per_s": 1193.5767903741375,
+              "runs": 10,
+              "ci_low_us": 822.156,
+              "ci_high_us": 896.555
+            }
+          }
+        }
+      }
+    },
+    "c-reference": {
+      "description": "YOG's native C harness. This is the engine's best case and is cross-language against every other row; it is context, not fairness evidence.",
+      "sizes": {
+        "small": {
+          "yog-c": {
+            "requests": {
+              "admin allow": {
+                "samples": 10,
+                "mean_us": 0.3949,
+                "p50_us": 0.401,
+                "p95_us": 0.401,
+                "p99_us": 0.401,
+                "max_us": 0.401,
+                "throughput_per_s": 2532286.654849329,
+                "runs": 10,
+                "ci_low_us": 0.391,
+                "ci_high_us": 0.401
+              },
+              "team join allow": {
+                "samples": 10,
+                "mean_us": 0.518,
+                "p50_us": 0.521,
+                "p95_us": 0.531,
+                "p99_us": 0.531,
+                "max_us": 0.531,
+                "throughput_per_s": 1930501.9305019304,
+                "runs": 10,
+                "ci_low_us": 0.512,
+                "ci_high_us": 0.521
+              },
+              "guest default deny": {
+                "samples": 10,
+                "mean_us": 0.42069999999999996,
+                "p50_us": 0.421,
+                "p95_us": 0.43,
+                "p99_us": 0.43,
+                "max_us": 0.43,
+                "throughput_per_s": 2376990.729736154,
+                "runs": 10,
+                "ci_low_us": 0.42,
+                "ci_high_us": 0.43
+              },
+              "unmapped deny": {
+                "samples": 10,
+                "mean_us": 0.4208,
+                "p50_us": 0.421,
+                "p95_us": 0.421,
+                "p99_us": 0.421,
+                "max_us": 0.421,
+                "throughput_per_s": 2376425.8555133077,
+                "runs": 10,
+                "ci_low_us": 0.421,
+                "ci_high_us": 0.421
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 37.032599999999995,
+              "p50_us": 36.919,
+              "p95_us": 37.39,
+              "p99_us": 37.39,
+              "max_us": 37.39,
+              "throughput_per_s": 27003.23498755151,
+              "runs": 10,
+              "ci_low_us": 36.839,
+              "ci_high_us": 37.341
+            }
+          }
+        },
+        "medium": {
+          "yog-c": {
+            "requests": {
+              "admin allow": {
+                "samples": 10,
+                "mean_us": 0.4029,
+                "p50_us": 0.401,
+                "p95_us": 0.421,
+                "p99_us": 0.421,
+                "max_us": 0.421,
+                "throughput_per_s": 2482005.460412013,
+                "runs": 10,
+                "ci_low_us": 0.401,
+                "ci_high_us": 0.41
+              },
+              "team join allow": {
+                "samples": 10,
+                "mean_us": 0.5101,
+                "p50_us": 0.521,
+                "p95_us": 0.531,
+                "p99_us": 0.531,
+                "max_us": 0.531,
+                "throughput_per_s": 1960399.9215840031,
+                "runs": 10,
+                "ci_low_us": 0.491,
+                "ci_high_us": 0.521
+              },
+              "guest default deny": {
+                "samples": 10,
+                "mean_us": 0.423,
+                "p50_us": 0.421,
+                "p95_us": 0.441,
+                "p99_us": 0.441,
+                "max_us": 0.441,
+                "throughput_per_s": 2364066.1938534277,
+                "runs": 10,
+                "ci_low_us": 0.421,
+                "ci_high_us": 0.421
+              },
+              "unmapped deny": {
+                "samples": 10,
+                "mean_us": 0.423,
+                "p50_us": 0.421,
+                "p95_us": 0.431,
+                "p99_us": 0.431,
+                "max_us": 0.431,
+                "throughput_per_s": 2364066.1938534277,
+                "runs": 10,
+                "ci_low_us": 0.421,
+                "ci_high_us": 0.431
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 831.3086,
+              "p50_us": 829.775,
+              "p95_us": 838.325,
+              "p99_us": 838.325,
+              "max_us": 838.325,
+              "throughput_per_s": 1202.9227172676908,
+              "runs": 10,
+              "ci_low_us": 829.098,
+              "ci_high_us": 836.172
+            }
+          }
+        },
+        "large": {
+          "yog-c": {
+            "requests": {
+              "admin allow": {
+                "samples": 10,
+                "mean_us": 0.4049,
+                "p50_us": 0.401,
+                "p95_us": 0.411,
+                "p99_us": 0.411,
+                "max_us": 0.411,
+                "throughput_per_s": 2469745.6162015316,
+                "runs": 10,
+                "ci_low_us": 0.401,
+                "ci_high_us": 0.411
+              },
+              "team join allow": {
+                "samples": 10,
+                "mean_us": 0.5679,
+                "p50_us": 0.571,
+                "p95_us": 0.571,
+                "p99_us": 0.571,
+                "max_us": 0.571,
+                "throughput_per_s": 1760873.3932030287,
+                "runs": 10,
+                "ci_low_us": 0.561,
+                "ci_high_us": 0.571
+              },
+              "guest default deny": {
+                "samples": 10,
+                "mean_us": 0.479,
+                "p50_us": 0.486,
+                "p95_us": 0.491,
+                "p99_us": 0.491,
+                "max_us": 0.491,
+                "throughput_per_s": 2087682.6722338204,
+                "runs": 10,
+                "ci_low_us": 0.481,
+                "ci_high_us": 0.491
+              },
+              "unmapped deny": {
+                "samples": 10,
+                "mean_us": 0.49319999999999997,
+                "p50_us": 0.491,
+                "p95_us": 0.501,
+                "p99_us": 0.501,
+                "max_us": 0.501,
+                "throughput_per_s": 2027575.02027575,
+                "runs": 10,
+                "ci_low_us": 0.491,
+                "ci_high_us": 0.501
+              }
+            },
+            "load": {
+              "samples": 10,
+              "mean_us": 37221.3094,
+              "p50_us": 37123.597,
+              "p95_us": 37525.374,
+              "p99_us": 37525.374,
+              "max_us": 37525.374,
+              "throughput_per_s": 26.866330500452516,
+              "runs": 10,
+              "ci_low_us": 37049.309,
+              "ci_high_us": 37502.12
+            }
+          }
+        }
+      }
+    }
+  }
+}

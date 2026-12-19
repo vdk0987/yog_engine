@@ -163,10 +163,10 @@ The study fails its own standard if any of the following happens:
 
 ## 6. Deviations and known gaps
 
-- The 2026-11-15 run is Windows-only. No Linux distribution is installed on the
-  authoring machine; the Linux build and binding jobs pass in CI, but the Linux
-  measurement job has not yet produced data. Until it does, platform generality
-  is not claimed.
+- The 2026-11-15 run is Windows-only. A Linux measurement job has now produced
+  the data point committed under `benchmarks/results/linux/`; platform
+  generality is still not claimed because the two hosts differ in hardware,
+  kernel, compiler and background load.
 - The Go pairing is asymmetric (FFI on the YOG side). This is disclosed, not
   corrected, because no native Go implementation of YOG exists.
 - There is no external human reviewer. Independent evidence comes from the

@@ -1,0 +1,67 @@
+{
+  "enums": {
+    "YogDecision": {
+      "YOG_ALLOW": 0,
+      "YOG_DENY": 1,
+      "YOG_REQUIRE_APPROVAL": 2
+    },
+    "YogObligationArgKind": {
+      "YOG_OBLIGATION_BOOLEAN": 2,
+      "YOG_OBLIGATION_INTEGER": 1,
+      "YOG_OBLIGATION_TEXT": 0
+    }
+  },
+  "functions": {
+    "yog_check": "bool yog_check(Yog *yog, const char *actor, const char *action, const char *resource, const char *context, bool trace, YogResult *result, YogError *error)",
+    "yog_check_json": "bool yog_check_json(Yog *yog, const char *json, size_t length, bool trace, YogResult *result, YogError *error)",
+    "yog_compile": "Yog *yog_compile(const char *source, size_t length, YogError *error)",
+    "yog_decision_name": "const char *yog_decision_name(YogDecision decision)",
+    "yog_error_to_json": "char *yog_error_to_json(const YogError *error)",
+    "yog_free": "void yog_free(Yog *yog)",
+    "yog_get_limits": "YogLimits yog_get_limits(const Yog *yog)",
+    "yog_module": "const YogModule *yog_module(const Yog *yog)",
+    "yog_policy_version": "int yog_policy_version(const Yog *yog)",
+    "yog_result_free": "void yog_result_free(YogResult *result)",
+    "yog_result_to_json": "char *yog_result_to_json(const Yog *yog, const YogResult *result)",
+    "yog_run_queries": "bool yog_run_queries(Yog *yog, FILE *out, bool trace)",
+    "yog_set_limits": "void yog_set_limits(Yog *yog, YogLimits limits)",
+    "yog_string_free": "void yog_string_free(char *text)",
+    "yog_version": "const char *yog_version(void)"
+  },
+  "opaque": [
+    "Yog",
+    "YogModule"
+  ],
+  "structs": {
+    "YogError": [
+      "int line",
+      "int column",
+      "char message[192]"
+    ],
+    "YogLimits": [
+      "size_t max_steps",
+      "int max_depth",
+      "size_t max_solutions",
+      "size_t max_millis",
+      "size_t max_memory"
+    ],
+    "YogObligation": [
+      "char *name",
+      "YogObligationArg *args",
+      "size_t arg_count"
+    ],
+    "YogObligationArg": [
+      "YogObligationArgKind kind",
+      "char *text",
+      "long long integer"
+    ],
+    "YogResult": [
+      "YogDecision decision",
+      "char *reason",
+      "char *trace",
+      "int matched_line",
+      "YogObligation *obligations",
+      "size_t obligation_count"
+    ]
+  }
+}

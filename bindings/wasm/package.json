@@ -1,0 +1,16 @@
+{
+  "name": "yog-engine-wasm",
+  "version": "1.0.0",
+  "description": "WebAssembly build of the YOG policy engine (experimental)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "dist/yog.js", "dist/yog.wasm"],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

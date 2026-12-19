@@ -1,0 +1,50 @@
+name: Feature request
+description: Propose a language, platform or tooling change.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Language changes also need an RFC; see `docs/RFC_TEMPLATE.md` and
+        `CONTRIBUTING.md`. This form is for the initial idea, not the full design.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can you not do today, and who is affected?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: The smallest change that solves the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds, existing built-ins, or doing nothing.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - Policy language / semantics
+        - C engine / ABI
+        - yog_platform
+        - Bindings
+        - Developer tools / CLI
+        - Documentation
+        - Build / CI / release
+    validations:
+      required: true
+  - type: checkboxes
+    id: compatibility
+    attributes:
+      label: Compatibility
+      options:
+        - label: This may change the policy language or the C ABI.
+        - label: I am willing to open an RFC and a PR.

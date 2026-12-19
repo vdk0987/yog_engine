@@ -1,0 +1,9 @@
+# The sidecar image only needs the C sources and the Python platform package.
+**
+!yog/
+!yog/**
+!yog_platform/
+!yog_platform/**
+yog/build*/
+**/__pycache__/
+**/*.py[cod]

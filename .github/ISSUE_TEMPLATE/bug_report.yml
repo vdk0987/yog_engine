@@ -1,0 +1,75 @@
+name: Bug report
+description: Something behaves differently from the documented contract.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a security issue, **stop** and use
+        [private vulnerability reporting](../security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: The observed behaviour, including the decision if one was made.
+      placeholder: "yogc returned ALLOW for a request the policy should deny."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal reproduction
+      description: Policy, request and exact command. Smaller is better.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: "`yogc --version`, or the commit SHA if you built from source."
+      placeholder: "yogc 1.0.0 / 7cfce2d"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - C engine (yog/)
+        - Public C ABI / binding
+        - yog_platform (gateway, sidecar, bundles, audit)
+        - CLI / developer tools
+        - WebAssembly / Rust / VS Code
+        - Build / CI / release
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, compiler, Python/Node/Rust version as applicable.
+      placeholder: "Windows 11, MSVC 2022, Python 3.14.7"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output
+      description: Remove secrets, tokens and private data first.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: This is not a security vulnerability (those go to private reporting).
+          required: true

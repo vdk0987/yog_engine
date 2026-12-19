@@ -50,10 +50,11 @@ measured Cedar comparison makes the indexing work the clearest next
 optimization. The cross-engine study now uses same-runtime in-process pairings,
 a feature-matched corpus, 300 requests per cell and an independent oracle; see
 [`PREREGISTRATION.md`](PREREGISTRATION.md) and
-[`BENCHMARK_REVIEW.md`](BENCHMARK_REVIEW.md). It is single-machine, Windows-only,
-and there is no external reviewer, so no general superiority claim is made.
+[`BENCHMARK_REVIEW.md`](BENCHMARK_REVIEW.md). It now covers one Windows
+desktop and one Linux GitHub-hosted runner, and there is no external reviewer,
+so no general superiority claim is made.
 
-**Next experiments:** Linux repeat; predicate/first-argument indexing; clause
+**Next experiments:** additional Linux hardware; predicate/first-argument indexing; clause
 ordering; concurrent throughput; isolating Cedar's entity-load cost from its
 decision cost; a YOG service-mode boundary. Indexing is now motivated by a
 measured loss, not by speculation.
@@ -159,9 +160,9 @@ Design choices relevant to the research questions:
 - No policy signing, distribution or multi-tenant isolation inside one module.
 - Compile time and default-deny time grow with policy size; indexing is future
   work.
-- Benchmarks are local, single-machine, Windows-only; the Linux CI rerun is not
-  yet done. Cross-engine numbers are reported by boundary and are not a general
-  comparison.
+- Benchmarks cover one Windows desktop and one Linux GitHub-hosted runner;
+  additional hosts are needed before claiming platform generality. Cross-engine
+  numbers are reported by boundary and are not a general comparison.
 - The Go pairing is asymmetric: only YOG crosses an FFI boundary.
 - Casbin covers a subset of the corpus; its `full` mismatches are the measured
   gap, not a defect.

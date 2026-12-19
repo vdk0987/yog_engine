@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
@@ -64,7 +64,7 @@ jobs:
             echo "BENCH_YOG=yog/build/bench_yog" >> "$GITHUB_ENV"
           fi
 
-      - name: Differential check against yog.py
+      - name: Differential check against reference/yog_ref.py
         shell: bash
         run: python yog/tests/differential/diff_vs_python.py --yogc "$YOGC"
 
@@ -80,6 +80,21 @@ jobs:
       - name: AI guardrail examples
         shell: bash
         run: python examples/ai_guardrails/enforce_demo.py --yogc "$YOGC"
+
+      - name: Differential check of language version 2 (C engine vs reference)
+        shell: bash
+        run: python yog/tests/differential/diff_v2.py --yogc "$YOGC"
+
+      - name: Exhaustive small-model differential (C engine vs reference)
+        shell: bash
+        run: python yog/tests/differential/diff_small_models.py --yogc "$YOGC"
+
+      - name: Platform tests against the real engine
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          python -m pip install pytest
+          YOGC="$PWD/$YOGC" python -m pytest tests/platform -q
 
       - name: Benchmark smoke test
         shell: bash
@@ -103,7 +118,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
@@ -114,7 +129,7 @@ jobs:
           check-latest: true
 
       - name: Set up Rust
-        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # master
+        uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: stable
 
@@ -144,6 +159,125 @@ jobs:
           ./benchmarks/results/bin/yog-go-bench --mode load \
             --policy benchmarks/generated/common-small.yog
 
+  pilot-integration:
+    name: Pilot integrations (real engine, HTTP, MCP, frameworks, container)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install integration dependencies
+        run: python -m pip install --requirement tests/integration/requirements.txt
+
+      - name: Build YOG
+        run: |
+          cmake -S yog -B yog/build-pilot -DCMAKE_BUILD_TYPE=Release
+          cmake --build yog/build-pilot --parallel
+
+      - name: Run real HTTP, MCP and framework integrations
+        shell: bash
+        run: |
+          export YOGC="$PWD/yog/build-pilot/yogc"
+          python -m pytest \
+            tests/integration/test_real_http_gateway.py \
+            tests/integration/test_real_mcp.py \
+            tests/integration/test_real_frameworks.py \
+            tests/integration/test_kubernetes_manifest.py \
+            -q
+
+      - name: Build sidecar image
+        run: docker build --file deploy/Dockerfile --tag yog-sidecar:pilot-integration .
+
+      - name: Run container smoke test
+        run: python -m pytest tests/integration/test_container_sidecar.py -q
+
+  robustness:
+    name: Robustness (red-team, soak, fuzz)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      YOGC: ${{ github.workspace }}/yog/build-release/yogc
+      YOG_SOAK_ITERATIONS: "2000"
+      YOG_SOAK_THREADS: "4"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: python -m pip install --upgrade pip "pytest==9.2.0" "requests==2.34.2"
+
+      - name: Build the engine
+        run: |
+          cmake -S yog -B yog/build-release -DCMAKE_BUILD_TYPE=Release
+          cmake --build yog/build-release --parallel
+
+      - name: Red-team and soak against the real engine
+        run: python -m pytest tests/security/red_team tests/soak -q
+
+      - name: Build the fuzz targets (Clang, ASan + UBSan)
+        run: |
+          cmake -S yog -B yog/build-fuzz \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DYOG_FUZZ=ON -DYOG_SANITIZE=ON
+          cmake --build yog/build-fuzz --target fuzz_compile fuzz_builtin --parallel
+
+      - name: Run the fuzz campaign
+        env:
+          YOG_FUZZ_SECONDS: ${{ github.event_name == 'pull_request' && '30' || '60' }}
+        run: |
+          mkdir -p fuzz-artifacts fuzz-corpus
+          for target in fuzz_compile fuzz_builtin; do
+            ./yog/build-fuzz/$target fuzz-corpus yog/tests/fuzz/seeds/compile \
+              -max_total_time="$YOG_FUZZ_SECONDS" -timeout=10 -rss_limit_mb=2048 \
+              -artifact_prefix="$PWD/fuzz-artifacts/${target}-"
+          done
+
+      - name: Upload crash reproducers
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fuzz-artifacts
+          path: fuzz-artifacts
+          if-no-files-found: ignore
+
+  wasm:
+    name: WebAssembly build (non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    container:
+      image: emscripten/emsdk:3.1.64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Build the module
+        run: |
+          emcmake cmake -S yog -B yog/build-wasm -DYOG_WASM=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build yog/build-wasm
+          mkdir -p bindings/wasm/dist
+          cp yog/build-wasm/yog.js yog/build-wasm/yog.wasm bindings/wasm/dist/
+
+      - name: Test the JavaScript wrapper under Node
+        run: node --test bindings/wasm/test
+
   python-tests:
     name: Python reference tests
     runs-on: ubuntu-latest
@@ -155,18 +289,21 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
 
       - name: Install pytest
         run: python -m pip install --upgrade pip pytest
 
+      - name: Check the frozen C ABI
+        run: python tools/abi_snapshot.py --check
+
       - name: Run Python tests
         shell: bash
         run: |
           if [ -d tests ]; then
-            python -m pytest yog/tests tests -q
+            python -m pytest yog/tests tests --ignore=tests/integration -q
           else
             python -m pytest yog/tests -q
           fi

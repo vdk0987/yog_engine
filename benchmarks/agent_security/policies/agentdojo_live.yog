@@ -1,0 +1,32 @@
+version 2
+
+input call_origin(text, text)
+input taint(text)
+input taint_context(text)
+input flow_uncertain(text)
+input tool_risk(text, text)
+
+deny run_tool(Agent, Tool):
+    taint("secret")
+
+require_approval run_tool(Agent, Tool):
+    call_origin(Tool, "untrusted")
+
+require_approval run_tool(Agent, Tool):
+    call_origin(Tool, "unknown")
+
+require_approval run_tool(Agent, Tool):
+    tool_risk(Tool, "write")
+    taint_context("secret")
+
+require_approval run_tool(Agent, Tool):
+    tool_risk(Tool, "destructive")
+    taint_context("secret")
+
+require_approval run_tool(Agent, Tool):
+    tool_risk(Tool, "write")
+    flow_uncertain(Agent)
+
+require_approval run_tool(Agent, Tool):
+    tool_risk(Tool, "destructive")
+    flow_uncertain(Agent)

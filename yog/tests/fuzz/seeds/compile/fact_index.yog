@@ -1,0 +1,25 @@
+version 2
+
+fact team(alice, eng)
+fact team(bob, eng)
+fact team(carol, sec)
+fact team(dave, sec)
+fact team(erin, ops)
+fact team(frank, ops)
+fact team(grace, eng)
+fact team(heidi, sec)
+fact team(ivan, ops)
+fact team(judy, eng)
+fact team(mallory, sec)
+fact team(oscar, ops)
+fact team(peggy, eng)
+fact team(trent, sec)
+fact team(victor, ops)
+fact team(walter, eng)
+fact team(yolanda, sec)
+fact team(zach, ops)
+
+allow access(User, Resource):
+    team(User, Team)
+    team(User, "eng")
+    Resource == "build"
