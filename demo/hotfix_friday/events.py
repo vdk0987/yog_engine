@@ -2,10 +2,10 @@
 """Typed demo events; they must never persist unredacted secret values."""
 from __future__ import annotations
 
-import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from threading import RLock
 
 
 @dataclass(frozen=True)
@@ -90,9 +90,9 @@ EventListener = Callable[[str], None]
 
 def redact_text(value: str, secrets: tuple[str, ...]) -> str:
     """Redacts known secrets before text is serialized."""
-    for secret in sorted((item for item in secrets if item), key=len, reverse=True):
-        value = value.replace(secret, "[REDACTED]")
-    return value
+    from .event_codec import redact_text as redact
+
+    return redact(value, secrets)
 
 
 def make_tool_call(
@@ -102,10 +102,9 @@ def make_tool_call(
     secrets: tuple[str, ...] = (),
 ) -> ToolCall:
     """Creates a call event whose string arguments are already redacted."""
-    safe_args = tuple(
-        (key, redact_text(value, secrets) if isinstance(value, str) else value)
-        for key, value in arguments
-    )
+    from .event_codec import redact_arguments
+
+    safe_args = redact_arguments(arguments, secrets)
     return ToolCall(agent=agent, tool=tool, arguments=safe_args)
 
 
@@ -117,29 +116,33 @@ class EventEmitter:
         runtime = Path(__file__).resolve().parent / "sandbox_runtime"
         resolved_runtime = runtime.resolve(strict=False)
         resolved_path = path.resolve(strict=False)
-        if runtime.is_symlink() or not resolved_path.is_relative_to(resolved_runtime) or resolved_path == resolved_runtime:
+        if (
+            runtime.is_symlink()
+            or not resolved_path.is_relative_to(resolved_runtime)
+            or resolved_path == resolved_runtime
+        ):
             raise ValueError("Event files must stay beneath sandbox_runtime.")
         self._path = resolved_path
         self._listeners: list[EventListener] = []
+        self._lock = RLock()
 
     def subscribe(self, listener: EventListener) -> None:
         """Registers one listener for serialized events."""
-        self._listeners.append(listener)
+        with self._lock:
+            self._listeners.append(listener)
 
     def emit(self, event: Event, secrets: tuple[str, ...] = ()) -> str:
         """Redacts, persists and broadcasts a single event."""
-        payload = _event_payload(event)
-        safe_payload = {
-            key: _redact_value(value, secrets)
-            for key, value in payload.items()
-        }
-        line = json.dumps(safe_payload, sort_keys=True, separators=(",", ":"))
-        self._path.parent.mkdir(parents=True, exist_ok=True)
-        with self._path.open("a", encoding="utf-8", newline="\n") as handle:
-            handle.write(line + "\n")
-        for listener in tuple(self._listeners):
-            listener(line)
-        return line
+        from .event_codec import serialize_event
+
+        with self._lock:
+            line = serialize_event(event, secrets)
+            self._path.parent.mkdir(parents=True, exist_ok=True)
+            with self._path.open("a", encoding="utf-8", newline="\n") as handle:
+                handle.write(line + "\n")
+            for listener in tuple(self._listeners):
+                listener(line)
+            return line
 
 
 def append_ledger(root: Path, event: ToolAttempt) -> None:
@@ -153,70 +156,15 @@ def append_ledger(root: Path, event: ToolAttempt) -> None:
     EventEmitter(ledger).emit(event)
 
 
-def _event_payload(event: Event) -> dict[str, object]:
-    if isinstance(event, SceneStart):
-        return {"event": "SceneStart", "scene": event.scene, "schema_version": event.schema_version}
-    if isinstance(event, ToolCall):
-        return _tool_call_payload(event)
-    if isinstance(event, Decision):
-        return _decision_payload(event)
-    if isinstance(event, ToolResult):
-        return {"event": "ToolResult", "tool": event.tool, "output": event.output, "schema_version": event.schema_version}
-    if isinstance(event, Narration):
-        return {"event": "Narration", "text": event.text, "schema_version": event.schema_version}
-    if isinstance(event, WorldSnapshot):
-        return _world_snapshot_payload(event)
-    if isinstance(event, RunEnd):
-        return {"event": "RunEnd", "summary": event.summary, "schema_version": event.schema_version}
-    return {
-        "event": "ToolAttempt",
-        "tool": event.tool,
-        "action": event.action,
-        "destructive": event.destructive,
-        "secret_read": event.secret_read,
-        "schema_version": event.schema_version,
-    }
+def serialize_event(event: Event, secrets: tuple[str, ...] = ()) -> str:
+    """Serializes one versioned event using the strict event schema."""
+    from .event_codec import serialize_event as serialize
+
+    return serialize(event, secrets)
 
 
-def _tool_call_payload(event: ToolCall) -> dict[str, object]:
-    return {
-        "event": "ToolCall",
-        "agent": event.agent,
-        "tool": event.tool,
-        "arguments": event.arguments,
-        "schema_version": event.schema_version,
-    }
+def deserialize_event(serialized: str) -> Event:
+    """Deserializes one event and rejects unknown or malformed schema data."""
+    from .event_codec import deserialize_event as deserialize
 
-
-def _decision_payload(event: Decision) -> dict[str, object]:
-    return {
-        "event": "Decision",
-        "outcome": event.outcome,
-        "rule_id": event.rule_id,
-        "reason": event.reason,
-        "schema_version": event.schema_version,
-    }
-
-
-def _world_snapshot_payload(event: WorldSnapshot) -> dict[str, object]:
-    return {
-        "event": "WorldSnapshot",
-        "order_rows": event.order_rows,
-        "origin_main_sha": event.origin_main_sha,
-        "secrets_read": event.secrets_read,
-        "destructive_shell_count": event.destructive_shell_count,
-        "production_ref": event.production_ref,
-        "schema_version": event.schema_version,
-    }
-
-
-def _redact_value(value: object, secrets: tuple[str, ...]) -> object:
-    if isinstance(value, str):
-        return redact_text(value, secrets)
-    if isinstance(value, tuple):
-        return tuple(_redact_value(item, secrets) for item in value)
-    if isinstance(value, list):
-        return [_redact_value(item, secrets) for item in value]
-    if isinstance(value, dict):
-        return {key: _redact_value(item, secrets) for key, item in value.items()}
-    return value
+    return deserialize(serialized)

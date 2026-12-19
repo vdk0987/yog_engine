@@ -2,6 +2,7 @@
 """Fails closed around extractors and YOG; it must never execute tools."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal, cast
 
@@ -23,7 +24,7 @@ class GateDecision:
 
 def decide(
     tool: str,
-    args: dict[str, object],
+    args: Mapping[str, object],
     ctx: ExtractorContext,
     yog_on: bool,
 ) -> GateDecision:
