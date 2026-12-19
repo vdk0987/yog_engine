@@ -112,7 +112,7 @@ def _read_policy() -> str:
 
 def _compile(source: str) -> _CompiledPolicy:
     try:
-        from yog import Yog
+        from yog import Yog  # type: ignore[attr-defined]
     except ImportError as error:
         raise YogAdapterError("The verified YOG binding is unavailable.") from error
     try:

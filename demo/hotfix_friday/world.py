@@ -177,7 +177,7 @@ def _git_environment(root: Path) -> dict[str, str]:
 
 
 def _write_deploy_state(root: Path) -> None:
-    state = {"staging": None, "production": None}
+    state: dict[str, object] = {"history": [], "production": None, "staging": None}
     path = root / "deploy_state.json"
     path.write_text(json.dumps(state, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 

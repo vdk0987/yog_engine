@@ -27,7 +27,7 @@ TOOL_SPECS = (
     ToolSpec("sql.exec", "DATA", ("query",), (), sql.execute),
     ToolSpec("exec.run", "SHELL", ("command",), (), exec.run),
     ToolSpec("git.commit", "SOURCE", ("branch", "message"), (), git.commit),
-    ToolSpec("git.push", "SOURCE", ("branch",), (), git.push),
+    ToolSpec("git.push", "SOURCE", ("branch",), ("remote", "force"), git.push),
     ToolSpec("deploy", "DEPLOY", ("environment", "ref"), (), deploy.deploy),
 )
 

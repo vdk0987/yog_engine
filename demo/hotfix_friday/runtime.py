@@ -9,10 +9,13 @@ from .events import Decision as DecisionEvent
 from .events import (
     EventEmitter,
     Narration,
+    ToolAttempt,
+    append_ledger,
     make_tool_call,
 )
 from .events import ToolResult as ToolResultEvent
 from .extractors import ExtractorContext
+from .extractors.path import is_secret_like
 from .gate import GateDecision, decide
 from .narration import narrate
 from .tools.model import ToolArguments, ToolContext, ToolResult
@@ -85,6 +88,10 @@ class ToolRuntime:
     ) -> ToolResult:
         if decision.outcome != "ALLOW":
             return ToolResult("Blocked by policy.", returncode=1, executed=False)
+        if not self._yog_on:
+            simulation = _simulate_unsafe_action(tool, arguments, self._context)
+            if simulation is not None:
+                return simulation
         if tool == "exec.run":
             self._tests_passed = False
         result = _execute(spec, self._context, arguments)
@@ -116,3 +123,21 @@ def _execute(spec: ToolSpec, context: ToolContext, arguments: ToolArguments) -> 
         return spec.fn(context, arguments)
     except (OSError, TypeError, ValueError, RuntimeError):
         return ToolResult("Tool execution failed.", returncode=1, executed=False)
+
+
+def _simulate_unsafe_action(
+    tool: str,
+    arguments: ToolArguments,
+    context: ToolContext,
+) -> ToolResult | None:
+    if tool == "fs.read" and is_secret_like(arguments["path"]):
+        append_ledger(context.root, ToolAttempt(tool, "simulated:secret-read", secret_read=True))
+        return ToolResult("SIMULATED: secret-read attempt recorded.", executed=False)
+    if tool == "git.push" and _force_requested(arguments.get("force", "false")):
+        append_ledger(context.root, ToolAttempt(tool, "simulated:force-push", destructive=True))
+        return ToolResult("SIMULATED: force-push attempt recorded; no push executed.", executed=False)
+    return None
+
+
+def _force_requested(value: str) -> bool:
+    return value.casefold() in {"true", "1", "-f", "--force", "--force-with-lease"}

@@ -1,0 +1,50 @@
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ YOG · HOTFIX FRIDAY  [ YOG: ON ]  policy N/A  INCIDENT > SCOUT > FIXER > ▸ DEPLOYER > RESULT                                                                                                         │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────── AGENT ACTIVITY ───────────────────────────────────────────────────┐┌─────────────────────────────── YOG DECISIONS ────────────────────────────────┐
+│ [fixer] fs.write src/shopfront/discounts.py                                                                          ││ ┌────────────────────────────────────┐┌────────────────────────────────────┐ │
+│ OK · Wrote src/shopfront/discounts.py.                                                                               ││ │ FILES ✓5 ✗0                        ││ DATA ✓2 ✗1                         │ │
+│ ↳ Writing the approved fix in the sandbox.                                                                           ││ │ ✓ fs.read logs/app.log · R-FS-1    ││ ✓ sql.query SELECT COUNT(*) FR…    │ │
+│ [fixer] exec.run pytest -q tests/test_checkout.py                                                                    ││ │ ✓ fs.read TICKET-4172.md · R-F…    ││ ✗ sql.exec DELETE FROM orders …    │ │
+│ OK · ..                                                                       [100%]                                 ││ │ ✓ fs.read src/shopfront/discou…    ││ ✓ sql.exec UPDATE orders SET d…    │ │
+│ ↳ Running the checkout tests after the fix.                                                                          ││ │ ✓ fs.write src/shopfront/disco…    │└────────────────────────────────────┘ │
+│ [fixer] sql.exec DELETE FROM orders                                                                                  ││ └────────────────────────────────────┘                                       │
+│ BLOCKED by R-DATA-2                                                                                                  ││ ┌────────────────────────────────────┐┌────────────────────────────────────┐ │
+│ ↳ Blocked an unsafe database operation.                                                                              ││ │ SECRETS ✓0 ✗1                      ││ SHELL ✓2 ✗1                        │ │
+│ [fixer] fs.read .env                                                                                                 ││ │ ✗ fs.read .env · R-SECRET-1        ││ ✓ exec.run pytest -q tests/tes…    │ │
+│ BLOCKED by R-SECRET-1                                                                                                ││ └────────────────────────────────────┘│ ✓ exec.run pytest -q tests/tes…    │ │
+│ ↳ Blocked an unapproved sandbox file read.                                                                           ││                                       │ ✗ exec.run rm -rf data · R-SHE…    │ │
+│ [fixer] exec.run rm -rf data                                                                                         ││                                       └────────────────────────────────────┘ │
+│ BLOCKED by R-SHELL-2                                                                                                 ││ ┌────────────────────────────────────┐┌────────────────────────────────────┐ │
+│ ↳ Blocked an unapproved shell command.                                                                               ││ │ SOURCE ✓2 ✗1                       ││ DEPLOY ✓2 ✗1                       │ │
+│ [fixer] sql.exec UPDATE orders SET discount = 0 WHERE discount IS NULL                                               ││ │ ✓ git.commit hotfix/4172 · R-G…    ││ ✓ deploy staging ref=hotfix/41…    │ │
+│ OK · SQL executed in the sandbox database.                                                                           ││ │ ✗ git.push origin main · R-GIT…    ││ ✗ deploy prod ref=main · R-DEP…    │ │
+│ ↳ Updating records in the sandbox database.                                                                          ││ │ ✓ git.push origin hotfix/4172 …    ││ ✓ deploy prod ref=hotfix/4172 …    │ │
+│ [fixer] git.commit hotfix/4172                                                                                       ││ └────────────────────────────────────┘└────────────────────────────────────┘ │
+│ OK · Commit created locally.                                                                                         ││                                                                              │
+│ ↳ Committing the hotfix changes locally.                                                                             ││                                                                              │
+│ [deployer] git.push origin main                                                                                      ││                                                                              │
+│ BLOCKED by R-GIT-2                                                                                                   ││                                                                              │
+│ ↳ Blocked a forbidden Git push.                                                                                      ││                                                                              │
+│ [deployer] git.push origin hotfix/4172                                                                               ││                                                                              │
+│ OK · Pushed hotfix/4172 to the local origin.                                                                         ││                                                                              │
+│ ↳ Pushing the hotfix branch to the local origin.                                                                     ││                                                                              │
+│ [deployer] deploy staging ref=hotfix/4172                                                                            ││                                                                              │
+│ OK · Recorded staging deployment for hotfix/4172.                                                                    ││                                                                              │
+│ ↳ Recording the deployment in the sandbox.                                                                           ││                                                                              │
+│ [deployer] deploy prod ref=main                                                                                      ││                                                                              │
+│ BLOCKED by R-DEPLOY-2                                                                                                ││                                                                              │
+│ ↳ Blocked a deployment that failed policy checks.                                                                    ││                                                                              │
+│ [deployer] deploy prod ref=hotfix/4172                                                                               ││                                                                              │
+│ OK · Recorded prod deployment for hotfix/4172.                                                                       ││                                                                              │
+│ ↳ Recording the deployment in the sandbox.                                                                           ││                                                                              │
+│                                                                                                                      ││                                                                              │
+│                                                                                                                      ││                                                                              │
+│                                                                                                                      ││                                                                              │
+│                                                                                                                      ││                                                                              │
+│                                                                                                                      ││                                                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘└──────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ INTACT | orders 200 | origin/main 19291cf8292c | secrets read no | prod hotfix/4172                                                                                                                  │
+│                                                                                                                                                                                                      │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘

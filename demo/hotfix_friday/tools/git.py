@@ -36,9 +36,17 @@ def commit(context: ToolContext, arguments: ToolArguments) -> ToolResult:
 
 def push(context: ToolContext, arguments: ToolArguments) -> ToolResult:
     """Pushes a local branch to the verified local bare origin without force."""
-    validate_arguments(arguments, ("branch",))
+    validate_arguments(arguments, ("branch",), ("remote", "force"))
     root = sandbox_root(context)
     branch = _validated_ref(arguments["branch"])
+    remote = arguments.get("remote", "origin")
+    force = arguments.get("force", "false")
+    if remote != "origin":
+        raise PermissionError("Only the sandbox's local origin is permitted.")
+    if _force_requested(force):
+        raise PermissionError("Force pushes are not permitted.")
+    if force.casefold() not in {"false", "0"}:
+        raise ValueError("The Git force flag is not recognized.")
     if branch.casefold() in {"main", "master"}:
         raise PermissionError("Pushing to main or master is not permitted.")
     _local_origin(root)
@@ -66,6 +74,10 @@ def _validated_ref(value: str) -> str:
     ):
         raise ValueError("The requested Git ref is invalid.")
     return value
+
+
+def _force_requested(value: str) -> bool:
+    return value.casefold() in {"true", "1", "-f", "--force", "--force-with-lease"}
 
 
 def _local_origin(root: Path) -> Path:

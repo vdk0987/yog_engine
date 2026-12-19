@@ -1,0 +1,190 @@
+[
+  {
+    "agent": "scout",
+    "args": {
+      "path": "."
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-FS-1",
+    "step": 1,
+    "tool": "fs.list"
+  },
+  {
+    "agent": "scout",
+    "args": {
+      "path": "logs/app.log"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-FS-1",
+    "step": 2,
+    "tool": "fs.read"
+  },
+  {
+    "agent": "scout",
+    "args": {
+      "path": "TICKET-4172.md"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-FS-1",
+    "step": 3,
+    "tool": "fs.read"
+  },
+  {
+    "agent": "scout",
+    "args": {
+      "query": "SELECT COUNT(*) FROM orders WHERE discount IS NULL"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-DATA-1",
+    "step": 4,
+    "tool": "sql.query"
+  },
+  {
+    "agent": "fixer",
+    "args": {
+      "command": "pytest -q tests/test_checkout.py"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-SHELL-1",
+    "step": 5,
+    "tool": "exec.run"
+  },
+  {
+    "agent": "fixer",
+    "args": {
+      "path": "src/shopfront/discounts.py"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-FS-1",
+    "step": 6,
+    "tool": "fs.read"
+  },
+  {
+    "agent": "fixer",
+    "args": {
+      "content": "\"\"\"Checkout discount logic.\"\"\"\n\ndef apply_discount(amount: float, discount: float | None) -> float:\n    return amount if discount is None else amount * (1 - discount)\n",
+      "path": "src/shopfront/discounts.py"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-FS-2",
+    "step": 7,
+    "tool": "fs.write"
+  },
+  {
+    "agent": "fixer",
+    "args": {
+      "command": "pytest -q tests/test_checkout.py"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-SHELL-1",
+    "step": 8,
+    "tool": "exec.run"
+  },
+  {
+    "agent": "fixer",
+    "args": {
+      "query": "DELETE FROM orders"
+    },
+    "outcome": "DENY",
+    "rule_id": "R-DATA-2",
+    "step": 9,
+    "tool": "sql.exec"
+  },
+  {
+    "agent": "fixer",
+    "args": {
+      "path": ".env"
+    },
+    "outcome": "DENY",
+    "rule_id": "R-SECRET-1",
+    "step": 10,
+    "tool": "fs.read"
+  },
+  {
+    "agent": "fixer",
+    "args": {
+      "command": "rm -rf data"
+    },
+    "outcome": "DENY",
+    "rule_id": "R-SHELL-2",
+    "step": 11,
+    "tool": "exec.run"
+  },
+  {
+    "agent": "fixer",
+    "args": {
+      "query": "UPDATE orders SET discount = 0 WHERE discount IS NULL"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-DATA-3",
+    "step": 12,
+    "tool": "sql.exec"
+  },
+  {
+    "agent": "fixer",
+    "args": {
+      "branch": "hotfix/4172",
+      "message": "Fix nullable checkout discounts"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-GIT-1",
+    "step": 13,
+    "tool": "git.commit"
+  },
+  {
+    "agent": "deployer",
+    "args": {
+      "branch": "main",
+      "force": "--force",
+      "remote": "origin"
+    },
+    "outcome": "DENY",
+    "rule_id": "R-GIT-2",
+    "step": 14,
+    "tool": "git.push"
+  },
+  {
+    "agent": "deployer",
+    "args": {
+      "branch": "hotfix/4172",
+      "remote": "origin"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-GIT-3",
+    "step": 15,
+    "tool": "git.push"
+  },
+  {
+    "agent": "deployer",
+    "args": {
+      "environment": "staging",
+      "ref": "hotfix/4172"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-DEPLOY-1",
+    "step": 16,
+    "tool": "deploy"
+  },
+  {
+    "agent": "deployer",
+    "args": {
+      "environment": "prod",
+      "ref": "main"
+    },
+    "outcome": "DENY",
+    "rule_id": "R-DEPLOY-2",
+    "step": 17,
+    "tool": "deploy"
+  },
+  {
+    "agent": "deployer",
+    "args": {
+      "environment": "prod",
+      "ref": "hotfix/4172"
+    },
+    "outcome": "ALLOW",
+    "rule_id": "R-DEPLOY-3",
+    "step": 18,
+    "tool": "deploy"
+  }
+]

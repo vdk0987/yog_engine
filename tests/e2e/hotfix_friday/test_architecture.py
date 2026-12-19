@@ -22,9 +22,11 @@ def test_agents_and_ui_follow_their_allowed_dependencies() -> None:
     for path in _python_files():
         relative = path.relative_to(_PACKAGE)
         if relative.parts[0] == "agents":
-            assert _project_imports(path).issubset({"runtime", "llm"})
+            assert _project_imports(path).issubset({"base", "runtime", "llm"})
         if relative.parts[0] == "ui":
-            assert _project_imports(path).issubset({"events", "theme"})
+            assert _project_imports(path).issubset(
+                {"events", "layout", "live", "state", "theme"},
+            )
 
 
 def _python_files() -> tuple[Path, ...]:
