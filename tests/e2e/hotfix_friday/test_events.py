@@ -78,6 +78,16 @@ def test_credentials_are_redacted_before_serialization(event_path: Path) -> None
     assert decoded["arguments"][1][1] == "[REDACTED]"
 
 
+def test_token_harbor_keys_are_redacted_before_event_creation(event_path: Path) -> None:
+    """Redacts the provider's documented bearer-key format from free text."""
+    secret = "thk_live_abcdefghijklmnopqrstuvwxyz012345"
+    line = EventEmitter(event_path).emit(
+        ToolResult("fs.read", f"unexpected value: {secret}"),
+    )
+    assert secret not in line
+    assert "[REDACTED]" in line
+
+
 @pytest.mark.parametrize(
     "serialized",
     (

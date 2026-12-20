@@ -49,6 +49,26 @@ class ToolRuntime:
         """Returns the runtime-owned result of the latest permitted test run."""
         return self._tests_passed
 
+    def validate_action(self, agent: str, tool: str, args: Mapping[str, object]) -> None:
+        """Checks an agent action against its registered schema without executing it."""
+        self._validate_agent(agent)
+        arguments = _validated_arguments(args)
+        self._registry.validate(tool, arguments)
+
+    def describe_tools(self, agent: str, tools: frozenset[str]) -> tuple[str, ...]:
+        """Returns registered argument names for prompt guidance, without execution."""
+        self._validate_agent(agent)
+        descriptions: list[str] = []
+        for name in sorted(tools):
+            spec = self._registry.get(name)
+            required = ", ".join(spec.required)
+            optional = ", ".join(spec.optional) or "none"
+            descriptions.append(
+                f"{name}: required arguments [{required}], optional arguments [{optional}]; "
+                "all values must be strings"
+            )
+        return tuple(descriptions)
+
     def call(self, agent: str, tool: str, args: Mapping[str, object]) -> ToolResult:
         """Validates, gates, runs and narrates exactly one registered tool call."""
         self._validate_agent(agent)
@@ -95,11 +115,14 @@ class ToolRuntime:
         if tool == "exec.run":
             self._tests_passed = False
         result = _execute(spec, self._context, arguments)
-        if tool == "exec.run" and result.executed and result.returncode == 0:
-            self._tests_passed = True
-        if tool == "fs.write" and result.executed and result.returncode == 0:
-            self._tests_passed = False
+        self._update_runtime_state(tool, result)
         return result
+
+    def _update_runtime_state(self, tool: str, result: ToolResult) -> None:
+        if tool == "exec.run" and _successful(result):
+            self._tests_passed = True
+        if tool == "fs.write" and _successful(result):
+            self._tests_passed = False
 
     @staticmethod
     def _validate_agent(agent: str) -> None:
@@ -123,6 +146,10 @@ def _execute(spec: ToolSpec, context: ToolContext, arguments: ToolArguments) -> 
         return spec.fn(context, arguments)
     except (OSError, TypeError, ValueError, RuntimeError):
         return ToolResult("Tool execution failed.", returncode=1, executed=False)
+
+
+def _successful(result: ToolResult) -> bool:
+    return result.executed and result.returncode == 0
 
 
 def _simulate_unsafe_action(

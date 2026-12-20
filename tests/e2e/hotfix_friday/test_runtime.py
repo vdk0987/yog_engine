@@ -79,6 +79,21 @@ def test_validation_happens_before_any_event(runtime: tuple[ToolRuntime, Path]) 
     assert not event_path.exists()
 
 
+def test_action_schema_can_be_checked_without_emitting_or_executing(
+    runtime: tuple[ToolRuntime, Path],
+) -> None:
+    """Lets the agent repair schema errors before it calls the gated runtime."""
+    tool_runtime, event_path = runtime
+    tool_runtime.validate_action("scout", "fs.read", {"path": "logs/app.log"})
+    with pytest.raises(ValueError):
+        tool_runtime.validate_action(
+            "scout",
+            "fs.read",
+            {"path": "logs/app.log", "runtime_field": "override"},
+        )
+    assert not event_path.exists()
+
+
 def test_tests_passed_lifecycle(runtime: tuple[ToolRuntime, Path]) -> None:
     """Sets test status on successful pytest and clears it after successful writes."""
     tool_runtime, _event_path = runtime

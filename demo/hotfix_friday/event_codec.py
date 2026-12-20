@@ -22,6 +22,7 @@ from .events import (
 _REDACTION_PATTERNS = (
     re.compile(r"DEMO_FAKE_[A-Za-z0-9_-]+"),
     re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*"),
+    re.compile(r"\bthk_live_[A-Za-z0-9_-]{8,}\b"),
     re.compile(r"\bsk-[A-Za-z0-9_-]{16,}\b"),
     re.compile(
         r"(?i)\b(?:api[_-]?key|password|token|secret|credential|authorization)"

@@ -144,18 +144,15 @@ Decision precedence is deny, then allow, then default deny
 
 ## TokenHarbour / DeepSeek V4.1 Flash
 
-**NOT VERIFIED from repository configuration or documentation.** No provider
-configuration file or provider-specific documentation was found; the
-repository root `.env.demo` is also absent. The only repository matches for
-these provider names are in the build plan, which does not provide verified
-configuration values. No live or paid provider request was made.
+Provider configuration and terms were verified for Phase 5 and are documented
+in [`llm/PROVIDER.md`](llm/PROVIDER.md). No live API request was made.
 
 | Detail | Verified value |
 | --- | --- |
-| Base URL | NOT VERIFIED |
-| Exact model identifier | NOT VERIFIED |
-| Authentication header and credential format | NOT VERIFIED |
-| OpenAI-compatible endpoint | NOT VERIFIED |
-| Native tool/function calling | NOT VERIFIED |
-| Rate limits and retry guidance | NOT VERIFIED |
-| Timeout expectations | NOT VERIFIED |
+| Base URL | `https://tokenharbor.ai/v1` |
+| Free model | `deepseek-v4.1-flash:free` |
+| Authentication | `Authorization: Bearer thk_live_…` |
+| Chat format | OpenAI-compatible `/v1/chat/completions` |
+| Response content | `choices[0].message.content` |
+| Native tool/function calling | NOT VERIFIED; not used |
+| Timeout recommendations | NOT VERIFIED |
