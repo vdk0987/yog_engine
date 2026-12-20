@@ -308,6 +308,49 @@ jobs:
           cmake -S yog -B yog/build-python -DCMAKE_BUILD_TYPE=Release
           cmake --build yog/build-python --parallel
 
+      - name: Diagnose YOG library in hosted runner
+        shell: bash
+        run: |
+          set +e
+
+          echo "========== RUN CONTEXT =========="
+          echo "Workspace: $GITHUB_WORKSPACE"
+          echo "Runner OS: $RUNNER_OS"
+          echo "Python: $(which python)"
+          python --version
+
+          echo "========== ENVIRONMENT =========="
+          env | sort | grep -E '^(YOG|LD_LIBRARY_PATH|PYTHONPATH)' || true
+
+          echo "========== EXPECTED FILE =========="
+          echo "YOG_LIBRARY=$YOG_LIBRARY"
+          ls -lah "$YOG_LIBRARY"
+          echo "exit=$?"
+
+          echo "========== BUILD TREE =========="
+          find "$GITHUB_WORKSPACE/yog/build-python" \
+            -maxdepth 5 -type f \
+            \( -name '*.so' -o -name 'yogc' \) -print
+
+          echo "========== PYTHON MODULE =========="
+          python - <<'PY'
+          import os
+          import sys
+          import yog
+
+          print("Python:", sys.executable)
+          print("Module:", yog.__file__)
+          print("Module paths:", list(yog.__path__) if hasattr(yog, "__path__") else None)
+          print("YOG_LIBRARY:", repr(os.environ.get("YOG_LIBRARY")))
+          print("library_path:", yog.library_path())
+          PY
+
+          echo "========== ELF DEPENDENCIES =========="
+          if [ -f "$YOG_LIBRARY" ]; then
+            file "$YOG_LIBRARY"
+            ldd "$YOG_LIBRARY"
+          fi
+
       - name: Check the frozen C ABI
         run: python tools/abi_snapshot.py --check
 
