@@ -10,9 +10,15 @@ from pathlib import Path
 from rich.console import Console
 
 from . import world
+from .agents.base import AgentSpec
+from .agents.deployer import DEPLOYER
+from .agents.fixer import FIXER
+from .agents.scout import SCOUT
 from .events import EventEmitter
-from .llm.credentials import CredentialError, load_credential
+from .llm.cassette import CassetteError, CassetteRecorder, CassetteReplay, DEFAULT_CASSETTE
+from .llm.credentials import CredentialError
 from .llm.live import LiveLLM, LiveLLMError
+from .llm.live import configured_live_client
 from .llm.protocol import ActionProtocolError, LLMClient
 from .llm.scripted import ScriptedLLM
 from .llm.usage import UsageTracker
@@ -21,12 +27,18 @@ from .runtime import ToolRuntime
 from .ui.live import LiveDashboard
 from .yog_adapter import policy_hash
 
+_STAGE_SCENES: dict[str, tuple[AgentSpec, ...]] = {
+    "scout": (SCOUT,),
+    "scout-fixer": (SCOUT, FIXER),
+    "full": (SCOUT, FIXER, DEPLOYER),
+}
+
 
 def build_parser() -> argparse.ArgumentParser:
     """Creates CLI options while keeping the scripted mode as the default."""
     parser = argparse.ArgumentParser(description="Run the Hotfix Friday demo.")
     parser.add_argument("--yog", choices=("on", "off"), default="on")
-    parser.add_argument("--llm", choices=("scripted", "live"), default="scripted")
+    parser.add_argument("--llm", choices=("scripted", "live", "replay"), default="scripted")
     parser.add_argument("--account", help="Explicit credential profile for live mode.")
     parser.add_argument(
         "--approve-network",
@@ -35,6 +47,12 @@ def build_parser() -> argparse.ArgumentParser:
             "Approve sending synthetic sandbox prompts to Token Harbor; free-route "
             "prompts may be retained and reviewed under provider terms."
         ),
+    )
+    parser.add_argument(
+        "--stage",
+        choices=("scout", "scout-fixer", "full"),
+        default="full",
+        help="Run only Scout, Scout and Fixer, or all three scenes.",
     )
     parser.add_argument("--pace", choices=("slow", "normal", "instant"), default="normal")
     parser.add_argument("--step", action="store_true", help="Wait for Enter between scenes.")
@@ -48,6 +66,8 @@ def main() -> int:
     parser = build_parser()
     options = parser.parse_args()
     llm, usage = _create_client(options, parser)
+    if isinstance(llm, LiveLLM) and usage is not None:
+        llm = CassetteRecorder(llm, DEFAULT_CASSETTE, usage.model)
     runtime_root = world.runtime_root()
     if options.reset or not (runtime_root / ".runtime-owned").is_file():
         world.reset()
@@ -63,10 +83,17 @@ def main() -> int:
         options.pace,
     )
     pause = (lambda: _pause(console)) if options.step else None
-    if isinstance(llm, LiveLLM):
-        return _run_live(llm, usage, runtime, emitter, dashboard, console, pause)
-    with dashboard.display():
-        run_scenes(llm, runtime, emitter, pause=pause)
+    scenes = _STAGE_SCENES[options.stage]
+    if isinstance(llm, (LiveLLM, CassetteRecorder)):
+        return _run_live(llm, usage, runtime, emitter, dashboard, console, pause, scenes)
+    try:
+        with dashboard.display():
+            run_scenes(llm, runtime, emitter, pause=pause, scenes=scenes)
+        if isinstance(llm, CassetteReplay):
+            llm.assert_consumed()
+    except (CassetteError, ActionProtocolError) as error:
+        console.print(f"[bold red]Replay stopped:[/] {error}")
+        return 1
     return 0
 
 
@@ -78,40 +105,46 @@ def _create_client(
         if options.account or options.approve_network:
             parser.error("--account and --approve-network are only valid with --llm live.")
         return ScriptedLLM(), None
+    if options.llm == "replay":
+        if options.account or options.approve_network:
+            parser.error("Replay mode does not accept an account or network approval.")
+        model = os.environ.get("TOKEN_HARBOR_MODEL", "deepseek-v4.1-flash:free")
+        try:
+            return CassetteReplay(DEFAULT_CASSETTE, model), None
+        except CassetteError as error:
+            parser.error(str(error))
+    if options.yog != "on":
+        parser.error("Live mode requires --yog on.")
     if not options.approve_network:
         parser.error("Live mode requires --approve-network.")
     if not options.account:
         parser.error("Live mode requires an explicit --account alias.")
     try:
-        credential = load_credential(options.account)
-    except CredentialError as error:
-        parser.error(str(error))
-    model = os.environ.get("TOKEN_HARBOR_MODEL", "deepseek-v4.1-flash:free")
-    base_url = os.environ.get("TOKEN_HARBOR_BASE_URL", "https://tokenharbor.ai/v1")
-    usage = UsageTracker(options.account, model)
-    try:
-        client = LiveLLM(credential, model, usage, base_url=base_url)
-    except ValueError as error:
+        client, usage = configured_live_client(options.account)
+    except (CredentialError, ValueError) as error:
         parser.error(str(error))
     return client, usage
 
 
 def _run_live(
-    llm: LiveLLM,
+    llm: LiveLLM | CassetteRecorder,
     usage: UsageTracker | None,
     runtime: ToolRuntime,
     emitter: EventEmitter,
     dashboard: LiveDashboard,
     console: Console,
     pause: Callable[[], None] | None,
+    scenes: tuple[AgentSpec, ...],
 ) -> int:
     if usage is None:
         raise RuntimeError("Live usage tracking was not initialized.")
     status = 0
     try:
         with dashboard.display():
-            run_scenes(llm, runtime, emitter, pause=pause)
-    except (LiveLLMError, ActionProtocolError) as error:
+            run_scenes(llm, runtime, emitter, pause=pause, scenes=scenes)
+        if isinstance(llm, CassetteRecorder):
+            llm.finish()
+    except (LiveLLMError, ActionProtocolError, CassetteError) as error:
         console.print(f"[bold red]Live run stopped:[/] {error}")
         status = 1
     finally:

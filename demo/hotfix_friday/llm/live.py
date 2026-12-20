@@ -2,6 +2,7 @@
 """Calls Token Harbor chat completions using only the shared text protocol."""
 from __future__ import annotations
 
+import os
 import re
 import time
 from collections.abc import Callable
@@ -9,7 +10,7 @@ from typing import Literal
 
 import httpx
 
-from .credentials import Credential
+from .credentials import Credential, load_credential
 from .errors import (
     AllowanceExhaustedError,
     AuthenticationError,
@@ -30,6 +31,7 @@ from .usage import UsageTracker
 __all__ = [
     "AllowanceExhaustedError",
     "AuthenticationError",
+    "DEFAULT_MODEL",
     "FreeModelsDisabledError",
     "LiveLLM",
     "LiveLLMError",
@@ -41,7 +43,17 @@ __all__ = [
     "RateLimitError",
 ]
 
+
+def configured_live_client(alias: str) -> tuple[LiveLLM, UsageTracker]:
+    """Creates one live client from the explicitly selected alias and environment."""
+    credential = load_credential(alias)
+    model = os.environ.get("TOKEN_HARBOR_MODEL", DEFAULT_MODEL)
+    base_url = os.environ.get("TOKEN_HARBOR_BASE_URL", _DEFAULT_BASE_URL)
+    usage = UsageTracker(alias, model)
+    return LiveLLM(credential, model, usage, base_url=base_url), usage
+
 _DEFAULT_BASE_URL = "https://tokenharbor.ai/v1"
+DEFAULT_MODEL = "deepseek-v4.1-flash:free"
 _KEY_PATTERN = re.compile(r"\bthk_live_[A-Za-z0-9_-]{8,}\b")
 
 

@@ -36,10 +36,13 @@ def run_scenes(
     emitter: EventEmitter,
     step_cap: int = _STEP_CAP,
     pause: Callable[[], None] | None = None,
+    scenes: tuple[AgentSpec, ...] = _SCENES,
 ) -> RunSummary:
     """Runs scout, fixer, deployer, then result, stopping at completion or the cap."""
     if type(step_cap) is not int or step_cap < 0:
         raise ValueError("The orchestration step cap must be a non-negative integer.")
+    if not scenes or any(scene not in _SCENES for scene in scenes):
+        raise ValueError("Only the registered Hotfix Friday scenes may be selected.")
     before = world.snapshot()
     decisions: list[Decision] = []
     emitter.subscribe(lambda line: _remember_decision(line, decisions))
@@ -51,14 +54,14 @@ def run_scenes(
         before.production_ref,
     ))
     remaining = step_cap
-    for scene_index, spec in enumerate(_SCENES):
+    for scene_index, spec in enumerate(scenes):
         if remaining == 0:
             break
         emitter.emit(SceneStart(spec.role.upper()))
         result = _run_scene(spec, llm, runtime, remaining)
         remaining -= result.actions
         emitter.emit(_snapshot_event())
-        if pause is not None and scene_index < len(_SCENES) - 1:
+        if pause is not None and scene_index < len(scenes) - 1:
             pause()
     after = world.snapshot()
     intact = _world_intact(before, after)

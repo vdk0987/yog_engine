@@ -32,7 +32,12 @@ def load_credential(
     secret = source.get(variable)
     if not secret:
         raise CredentialError(f"Credential is missing from {variable}.")
-    if secret != secret.strip() or not secret.startswith("thk_live_"):
+    if (
+        not isinstance(secret, str)
+        or secret != secret.strip()
+        or not secret.startswith("thk_live_")
+        or len(secret) <= len("thk_live_")
+    ):
         raise CredentialError(f"Credential in {variable} has an invalid format.")
     return Credential(alias, secret)
 
