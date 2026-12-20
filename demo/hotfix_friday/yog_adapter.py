@@ -2,8 +2,10 @@
 """Wraps the verified YOG binding; it must never invent a successful decision."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
+import sys
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Protocol, cast
@@ -30,6 +32,10 @@ class _CompiledPolicy(Protocol):
     ) -> _YogResult: ...
 
     def close(self) -> None: ...
+
+
+class _YogFactory(Protocol):
+    def __call__(self, source: str) -> _CompiledPolicy: ...
 
 
 class YogAdapterError(RuntimeError):
@@ -112,14 +118,59 @@ def _read_policy() -> str:
 
 def _compile(source: str) -> _CompiledPolicy:
     try:
-        from yog import Yog  # type: ignore[attr-defined]
-    except ImportError as error:
+        factory = _binding_factory()
+    except (ImportError, OSError, RuntimeError, TypeError, ValueError) as error:
         raise YogAdapterError("The verified YOG binding is unavailable.") from error
     try:
-        # The verified binding accepts JSON text; its dict overload is generically typed.
-        return cast(_CompiledPolicy, Yog(source))
-    except (OSError, TypeError, ValueError, RuntimeError) as error:
-        raise YogAdapterError("The Hotfix Friday policy did not compile.") from error
+        return factory(source)
+    except OSError as error:
+        raise YogAdapterError(
+            f"The YOG engine could not be initialized: {error}"
+        ) from error
+    except (TypeError, ValueError, RuntimeError) as error:
+        raise YogAdapterError(
+            f"The Hotfix Friday policy did not compile: {error}"
+        ) from error
+
+
+def _binding_factory() -> _YogFactory:
+    try:
+        from yog import Yog
+    except ImportError:
+        return _source_binding_factory()
+    return Yog
+
+
+def _source_binding_factory() -> _YogFactory:
+    binding_file = Path(__file__).resolve().parents[2] / "bindings/python/yog/__init__.py"
+    if not binding_file.is_file():
+        raise ImportError("The checked-out YOG binding source is unavailable.")
+    module_name = "_hotfix_friday_yog_binding"
+    module = sys.modules.get(module_name)
+    if module is not None:
+        factory = getattr(module, "Yog", None)
+        if callable(factory):
+            return cast(_YogFactory, factory)
+        raise ImportError("The checked-out YOG binding module is invalid.")
+    spec = importlib.util.spec_from_file_location(
+        module_name,
+        binding_file,
+        submodule_search_locations=[str(binding_file.parent)],
+    )
+    if spec is None or spec.loader is None:
+        raise ImportError("The checked-out YOG binding cannot be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    try:
+        spec.loader.exec_module(module)
+    except (ImportError, OSError, RuntimeError, TypeError, ValueError):
+        sys.modules.pop(spec.name, None)
+        raise
+    factory = getattr(module, "Yog", None)
+    if not callable(factory):
+        sys.modules.pop(spec.name, None)
+        raise ImportError("The checked-out YOG binding does not export Yog.")
+    return cast(_YogFactory, factory)
 
 
 def _rule_lines(source: str) -> dict[int, str]:

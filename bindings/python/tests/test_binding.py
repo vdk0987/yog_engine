@@ -132,6 +132,14 @@ def test_library_version_matches_package_version() -> None:
     assert yog.__version__ == "1.0.0"
 
 
+def test_missing_library_override_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
+    configured = "/missing/yog/libyog.so"
+    monkeypatch.setenv("YOG_LIBRARY", configured)
+    with pytest.raises(FileNotFoundError, match="YOG_LIBRARY is set") as caught:
+        yog.library_path()
+    assert configured in str(caught.value)
+
+
 V2_POLICY = """version 2
 input arg(text, any)
 input env(text, any)

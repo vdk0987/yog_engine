@@ -304,9 +304,28 @@ jobs:
           python -m pip install --requirement requirements-test.txt
 
       - name: Build YOG for Python tests
+        shell: bash
         run: |
-          cmake -S yog -B yog/build-python -DCMAKE_BUILD_TYPE=Release
-          cmake --build yog/build-python --parallel
+          set -euxo pipefail
+
+          cmake -S yog -B yog/build-python \
+            -DCMAKE_BUILD_TYPE=Release
+
+          cmake --build yog/build-python \
+            --target yog_shared yogc \
+            --parallel
+
+          echo "=== Build output ==="
+          find yog/build-python \( -type f -o -type l \) \
+            \( -name 'libyog.so*' -o -name 'yog.so' -o -name 'yogc' \) \
+            -print
+
+          echo "=== Verify configured library ==="
+          ls -lah "$YOG_LIBRARY"
+          test -s "$YOG_LIBRARY"
+
+          echo "=== Verify native dependencies ==="
+          ldd "$YOG_LIBRARY"
 
       - name: Diagnose YOG library in hosted runner
         shell: bash
@@ -350,6 +369,29 @@ jobs:
             file "$YOG_LIBRARY"
             ldd "$YOG_LIBRARY"
           fi
+
+      - name: Verify Python can load the real YOG library
+        run: |
+          python - <<'PY'
+          import os
+          import yog
+
+          print("YOG_LIBRARY:", os.environ.get("YOG_LIBRARY"))
+          print("Resolved library:", yog.library_path())
+
+          policy = yog.Yog("""
+          fact role(alice, admin)
+
+          allow can_access(User, Resource):
+              role(User, admin)
+          """)
+
+          result = policy.check("alice", "can_access", "db")
+          print("Decision:", result)
+
+          assert result == yog.ALLOW
+          policy.close()
+          PY
 
       - name: Check the frozen C ABI
         run: python tools/abi_snapshot.py --check

@@ -180,9 +180,17 @@ def _candidate_paths() -> list[Path]:
 
 def library_path() -> str:
     """Return the shared library path that will be loaded."""
+    override = os.environ.get("YOG_LIBRARY")
+    if override:
+        candidate = Path(override).expanduser()
+        if not candidate.is_file():
+            raise FileNotFoundError(
+                f"YOG_LIBRARY is set but the shared library does not exist: {candidate}"
+            )
+        return str(candidate.resolve())
     for candidate in _candidate_paths():
         if candidate.is_file():
-            return str(candidate)
+            return str(candidate.resolve())
     # Fall back to the system loader; ctypes raises OSError with a useful
     # message if the library really is missing.
     return "yog"
