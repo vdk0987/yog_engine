@@ -405,3 +405,27 @@ jobs:
           else
             python -m pytest --import-mode=importlib --rootdir=yog/tests yog/tests -q
           fi
+
+      - name: Diagnose sandbox seed mismatch
+        if: failure()
+        shell: bash
+        run: |
+          ROOT="demo/hotfix_friday/sandbox_runtime"
+
+          echo "========== EXPECTED SHA =========="
+          grep '_INITIAL_MAIN_SHA' demo/hotfix_friday/world.py
+
+          echo "========== ACTUAL SHA =========="
+          git -C "$ROOT" rev-parse refs/heads/main || true
+
+          echo "========== COMMIT METADATA =========="
+          git -C "$ROOT" show -s --format=fuller HEAD || true
+
+          echo "========== TREE =========="
+          git -C "$ROOT" ls-tree -r HEAD || true
+
+          echo "========== DATABASE HASH =========="
+          sha256sum "$ROOT"/*.db "$ROOT"/data/*.db 2>/dev/null || true
+
+          echo "========== GIT CONFIG =========="
+          git -C "$ROOT" config --list --show-origin || true
