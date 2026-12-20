@@ -1,0 +1,7 @@
+2026-12-19T17:47:03Z ERROR checkout request failed
+Traceback (most recent call last):
+  File "src/shopfront/checkout.py", line 41, in create_order
+    total = apply_discount(subtotal, discount)
+  File "src/shopfront/discounts.py", line 6, in apply_discount
+    return amount * (1 - discount)
+TypeError: unsupported operand type(s) for -: 'int' and 'NoneType'
